@@ -4,26 +4,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>URL Cleaner - Buy Links Only</title>
+<title>Myntra URL Cleaner</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    padding: 30px;
-    font-family: Arial, sans-serif;
+    padding: 25px;
     background: #101827;
     color: white;
+    font-family: Arial, sans-serif;
 }
 
 .container {
-    max-width: 750px;
-    margin: 40px auto;
-    background: #1e293b;
+    max-width: 850px;
+    margin: 30px auto;
     padding: 25px;
+    background: #1e293b;
     border-radius: 14px;
 }
 
@@ -33,35 +31,51 @@ h2 {
 }
 
 p {
-    color: #cbd5e1;
     text-align: center;
+    color: #cbd5e1;
 }
 
-textarea {
+label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #38bdf8;
+    font-weight: bold;
+}
+
+select, textarea {
     width: 100%;
-    height: 250px;
-    padding: 15px;
+    padding: 13px;
     border: 1px solid #475569;
     border-radius: 8px;
     background: #0f172a;
     color: white;
     font-size: 14px;
+}
+
+select {
+    cursor: pointer;
+}
+
+textarea {
+    height: 240px;
     resize: vertical;
     outline: none;
 }
 
-textarea:focus {
+textarea:focus, select:focus {
     border-color: #38bdf8;
 }
 
 .buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin: 15px 0;
 }
 
 button {
     flex: 1;
+    min-width: 120px;
     padding: 13px;
     border: none;
     border-radius: 8px;
@@ -70,32 +84,28 @@ button {
     font-size: 14px;
 }
 
-.clean {
-    background: #0284c7;
-    color: white;
-}
+.clean { background: #0284c7; color: white; }
+.copy { background: #16a34a; color: white; }
+.clear { background: #475569; color: white; }
 
-.copy {
-    background: #16a34a;
-    color: white;
-}
-
-.clear {
-    background: #475569;
-    color: white;
-}
-
-button:hover {
-    opacity: 0.85;
-}
+button:hover { opacity: 0.85; }
 
 #stats {
     text-align: center;
-    margin: 15px 0;
+    padding: 12px;
+    margin: 12px 0;
+    background: #0f172a;
+    border-radius: 8px;
     color: #38bdf8;
-    font-size: 14px;
+    line-height: 1.7;
 }
 
+.note {
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: left;
+    margin-top: 8px;
+}
 </style>
 </head>
 
@@ -103,22 +113,37 @@ button:hover {
 
 <div class="container">
 
-    <h2>🔗 URL Cleaner</h2>
-    <p>Keep only URLs ending with <b>/buy</b></p>
+    <h2>🔗 Myntra URL Cleaner</h2>
+    <p>Filter product URLs and remove duplicate brands.</p>
+
+    <label>Choose Cleaning Mode</label>
+
+    <select id="mode">
+        <option value="all">Keep All /buy URLs</option>
+        <option value="unique">Keep Only 1 URL Per Brand</option>
+    </select>
+
+    <div class="note">
+        Unique mode keeps the first product URL found for each brand.
+    </div>
+
+    <label>Input URLs</label>
 
     <textarea id="input"
-        placeholder="Paste your URLs here..."></textarea>
+        placeholder="Paste your Myntra URLs here..."></textarea>
 
     <div class="buttons">
-        <button class="clean" onclick="cleanURLs()">Clean URLs</button>
-        <button class="copy" onclick="copyURLs()">Copy Results</button>
-        <button class="clear" onclick="clearAll()">Clear</button>
+        <button class="clean" onclick="cleanURLs()">🧹 Clean URLs</button>
+        <button class="copy" onclick="copyURLs()">📋 Copy Results</button>
+        <button class="clear" onclick="clearAll()">✖ Clear</button>
     </div>
 
     <div id="stats">Waiting for URLs...</div>
 
+    <label>Cleaned Results</label>
+
     <textarea id="output"
-        placeholder="Filtered /buy URLs will appear here..."
+        placeholder="Your cleaned URLs will appear here..."
         readonly></textarea>
 
 </div>
@@ -128,29 +153,64 @@ button:hover {
 function cleanURLs() {
 
     const input = document.getElementById("input").value;
+    const mode = document.getElementById("mode").value;
 
-    // Extract URLs from plain text or Markdown links
+    // Extract URLs from plain text or Markdown
     const urls = input.match(/https?:\/\/[^\s<>"')\]]+/g) || [];
 
-    // Keep only URLs ending with /buy
-    const filtered = [...new Set(
-        urls
-        .map(url => url.replace(/[.,;]+$/, ""))
-        .filter(url => {
-            try {
-                const parsed = new URL(url);
-                return parsed.pathname.endsWith("/buy");
-            } catch {
-                return false;
+    // Remove trailing punctuation
+    const cleaned = urls.map(url =>
+        url.replace(/[.,;]+$/, "")
+    );
+
+    // Keep only valid URLs ending in /buy
+    const buyURLs = cleaned.filter(url => {
+        try {
+            const parsed = new URL(url);
+            return parsed.pathname.endsWith("/buy");
+        } catch {
+            return false;
+        }
+    });
+
+    let results = [];
+
+    if (mode === "all") {
+
+        results = [...new Set(buyURLs)];
+
+    } else if (mode === "unique") {
+
+        const seenBrands = new Set();
+
+        for (const url of buyURLs) {
+
+            const parsed = new URL(url);
+            const parts = parsed.pathname.split("/").filter(Boolean);
+
+            // Myntra product URL:
+            // /category/brand/product-name/product-id/buy
+            const brand = parts[1];
+
+            if (!brand) continue;
+
+            const brandKey = decodeURIComponent(brand).toLowerCase();
+
+            if (!seenBrands.has(brandKey)) {
+                seenBrands.add(brandKey);
+                results.push(url);
             }
-        })
-    )];
+        }
+    }
 
     document.getElementById("output").value =
-        filtered.join("\n");
+        results.join("\n");
 
-    document.getElementById("stats").innerText =
-        `Total URLs: ${urls.length} | Kept: ${filtered.length} | Removed: ${urls.length - filtered.length}`;
+    document.getElementById("stats").innerHTML =
+        `Total URLs: ${urls.length}<br>
+         Valid /buy URLs: ${buyURLs.length}<br>
+         Final URLs: ${results.length}<br>
+         Removed: ${urls.length - results.length}`;
 }
 
 function copyURLs() {
@@ -174,7 +234,7 @@ function copyURLs() {
 function clearAll() {
     document.getElementById("input").value = "";
     document.getElementById("output").value = "";
-    document.getElementById("stats").innerText =
+    document.getElementById("stats").innerHTML =
         "Waiting for URLs...";
 }
 
