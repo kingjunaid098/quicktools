@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>URL Cleaner - Buy Links Only</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 14px;
+}
+
+h2 {
+    text-align: center;
+    color: #38bdf8;
+}
+
+p {
+    color: #cbd5e1;
+    text-align: center;
+}
+
+textarea {
+    width: 100%;
+    height: 250px;
+    padding: 15px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #0f172a;
+    color: white;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #38bdf8;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+button {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.clean {
+    background: #0284c7;
+    color: white;
+}
+
+.copy {
+    background: #16a34a;
+    color: white;
+}
+
+.clear {
+    background: #475569;
+    color: white;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+#stats {
+    text-align: center;
+    margin: 15px 0;
+    color: #38bdf8;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🔗 URL Cleaner</h2>
+    <p>Keep only URLs ending with <b>/buy</b></p>
+
+    <textarea id="input"
+        placeholder="Paste your URLs here..."></textarea>
+
+    <div class="buttons">
+        <button class="clean" onclick="cleanURLs()">Clean URLs</button>
+        <button class="copy" onclick="copyURLs()">Copy Results</button>
+        <button class="clear" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div id="stats">Waiting for URLs...</div>
+
+    <textarea id="output"
+        placeholder="Filtered /buy URLs will appear here..."
+        readonly></textarea>
+
+</div>
+
+<script>
+
+function cleanURLs() {
+
+    const input = document.getElementById("input").value;
+
+    // Extract URLs from plain text or Markdown links
+    const urls = input.match(/https?:\/\/[^\s<>"')\]]+/g) || [];
+
+    // Keep only URLs ending with /buy
+    const filtered = [...new Set(
+        urls
+        .map(url => url.replace(/[.,;]+$/, ""))
+        .filter(url => {
+            try {
+                const parsed = new URL(url);
+                return parsed.pathname.endsWith("/buy");
+            } catch {
+                return false;
+            }
+        })
+    )];
+
+    document.getElementById("output").value =
+        filtered.join("\n");
+
+    document.getElementById("stats").innerText =
+        `Total URLs: ${urls.length} | Kept: ${filtered.length} | Removed: ${urls.length - filtered.length}`;
+}
+
+function copyURLs() {
+
+    const output = document.getElementById("output");
+
+    if (!output.value) {
+        alert("No URLs to copy!");
+        return;
+    }
+
+    navigator.clipboard.writeText(output.value)
+        .then(() => alert("URLs copied successfully!"))
+        .catch(() => {
+            output.select();
+            document.execCommand("copy");
+            alert("URLs copied!");
+        });
+}
+
+function clearAll() {
+    document.getElementById("input").value = "";
+    document.getElementById("output").value = "";
+    document.getElementById("stats").innerText =
+        "Waiting for URLs...";
+}
+
+</script>
+
+</body>
+</html>
