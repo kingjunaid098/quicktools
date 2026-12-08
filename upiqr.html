@@ -6,21 +6,20 @@
 <meta name="theme-color" content="#6525b5">
 <title>UPI QR Payment Helper</title>
 
-<!-- Favicons -->
-<link rel="icon" href="/upico/favicon.ico" sizes="any">
+<!-- Favicons (relative paths work on root and subpath deployments) -->
+<link rel="icon" href="./upico/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16"
-      href="/upico/favicon-16x16.png">
+      href="./upico/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32"
-      href="/upico/favicon-32x32.png">
+      href="./upico/favicon-32x32.png">
 
 <!-- Apple devices -->
 <link rel="apple-touch-icon"
-      href="/upico/apple-touch-icon.png">
+      href="./upico/apple-touch-icon.png">
 
 <!-- Android / PWA icon -->
 <link rel="icon" type="image/png" sizes="192x192"
-      href="/upico/android-chrome-192x192.png">
-
+      href="./upico/android-chrome-192x192.png">
 
 <style>
 :root {
@@ -148,9 +147,15 @@ button {
 }
 
 .upload-area:hover,
-.upload-area.dragging {
+.upload-area.dragging,
+.upload-area:focus-visible {
   border-color: var(--primary);
   background: #f4edff;
+  outline: none;
+}
+
+.upload-area:focus-visible {
+  box-shadow: 0 0 0 3px #7028c733;
 }
 
 .upload-icon {
@@ -177,8 +182,15 @@ button {
   font-size: 12px;
 }
 
-.browse-button {
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   margin-top: 16px;
+}
+
+.browse-button {
   padding: 10px 19px;
   color: white;
   background: var(--primary);
@@ -191,11 +203,25 @@ button {
 
 .browse-button:hover { background: var(--primary-dark); }
 
+.secondary-action {
+  padding: 10px 14px;
+  color: var(--primary);
+  background: #f2eaff;
+  border: 0;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary-action:hover { background: #e8dcff; }
+
 #qrInput {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
+  pointer-events: none;
 }
 
 .file-info {
@@ -355,12 +381,26 @@ button {
   border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .extra-meta.visible { display: block; }
 
 .extra-meta strong { color: var(--text); font-weight: 650; }
+
+.raw-qr-box {
+  display: none;
+  margin-top: 14px;
+  padding: 12px;
+  background: #faf8fe;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.raw-qr-box.visible { display: block; }
 
 .copy-button {
   display: inline-flex;
@@ -518,7 +558,7 @@ button {
        extract the UPI ID, and copy it into your payment app.</p>
   </header>
 
-  <section class="card">
+  <section class="card" aria-label="QR Code Extractor">
 
     <div class="section-heading">
       <div class="heading-icon" aria-hidden="true">
@@ -534,16 +574,24 @@ button {
       </div>
     </div>
 
-    <label class="upload-area" id="uploadArea" for="qrInput">
+    <div class="upload-area" id="uploadArea" tabindex="0" role="button"
+         aria-label="Upload or drop QR image, or press Enter to browse files">
       <div class="upload-icon" aria-hidden="true">
         <svg><use href="#icon-qr"/></svg>
       </div>
       <span class="upload-title">Drop or paste (Ctrl+V) your QR image here</span>
       <span class="upload-subtitle">or select an image from your device</span>
-      <span class="browse-button">Browse image</span>
-    </label>
+      <div class="upload-actions">
+        <button class="browse-button" id="browseButton" type="button">
+          Browse image
+        </button>
+        <button class="secondary-action" id="pasteImageButton" type="button">
+          Paste image
+        </button>
+      </div>
+    </div>
 
-    <input type="file" accept="image/*" id="qrInput">
+    <input type="file" accept="image/*" id="qrInput" aria-label="Choose QR image file">
 
     <div class="file-info" id="fileInfo">
       <span aria-hidden="true">▧</span>
@@ -556,16 +604,16 @@ button {
 
     <canvas id="canvas"></canvas>
 
-    <div class="results" id="results">
+    <div class="results" id="results" tabindex="-1" aria-label="Extracted QR Details">
 
       <div class="result-top">
-        <h2>Extracted details</h2>
-        <span class="verified">✓ QR READ</span>
+        <h2 id="resultsHeading">Extracted details</h2>
+        <span class="verified" id="statusBadge">✓ QR READ</span>
       </div>
 
       <div class="payee-card">
         <div class="payee-row">
-          <div class="avatar" id="avatar">U</div>
+          <div class="avatar" id="avatar" aria-hidden="true">U</div>
           <div class="payee-main">
             <div class="field-label">PAYEE NAME</div>
             <div class="payee-name" id="nameText"></div>
@@ -574,12 +622,13 @@ button {
 
         <div class="upi-row">
           <div class="upi-details">
-            <div class="field-label">UPI ID</div>
+            <div class="field-label" id="extractedFieldLabel">UPI ID</div>
             <div class="upi-value" id="upiText"></div>
           </div>
 
           <button class="copy-button" id="copyButton" type="button"
-                  title="Copy UPI ID (Shortcut: C)">
+                  title="Copy UPI ID (Shortcut: C)"
+                  aria-label="Copy UPI ID (Shortcut: C)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round"
                  stroke-linejoin="round" aria-hidden="true">
@@ -591,6 +640,7 @@ button {
         </div>
 
         <div class="extra-meta" id="extraMeta"></div>
+        <div class="raw-qr-box" id="rawQrBox"></div>
       </div>
 
       <h3 class="pay-heading">Open a payment app</h3>
@@ -598,30 +648,30 @@ button {
       <div class="payment-list">
 
         <button class="pay-button" id="phonepeButton" type="button">
-          <span class="app-logo phonepe-logo">पे</span>
+          <span class="app-logo phonepe-logo" aria-hidden="true">पे</span>
           <span class="pay-copy">
             <span class="pay-name">PhonePe</span>
             <span class="pay-description">Open PhonePe and paste the UPI ID</span>
           </span>
-          <span class="pay-arrow">›</span>
+          <span class="pay-arrow" aria-hidden="true">›</span>
         </button>
 
         <button class="pay-button" id="gpayButton" type="button">
-          <span class="app-logo gpay-logo">G</span>
+          <span class="app-logo gpay-logo" aria-hidden="true">G</span>
           <span class="pay-copy">
             <span class="pay-name">Google Pay</span>
             <span class="pay-description">Open Google Pay and paste the UPI ID</span>
           </span>
-          <span class="pay-arrow">›</span>
+          <span class="pay-arrow" aria-hidden="true">›</span>
         </button>
 
         <button class="pay-button" id="paytmButton" type="button">
-          <span class="app-logo paytm-logo">P</span>
+          <span class="app-logo paytm-logo" aria-hidden="true">P</span>
           <span class="pay-copy">
             <span class="pay-name">Paytm</span>
             <span class="pay-description">Open Paytm and paste the UPI ID</span>
           </span>
-          <span class="pay-arrow">›</span>
+          <span class="pay-arrow" aria-hidden="true">›</span>
         </button>
 
       </div>
@@ -661,6 +711,8 @@ button {
 "use strict";
 
 const input = document.getElementById("qrInput");
+const browseButton = document.getElementById("browseButton");
+const pasteImageButton = document.getElementById("pasteImageButton");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
@@ -670,16 +722,20 @@ const fileName = document.getElementById("fileName");
 const fileSize = document.getElementById("fileSize");
 const message = document.getElementById("message");
 const results = document.getElementById("results");
+const statusBadge = document.getElementById("statusBadge");
+const extractedFieldLabel = document.getElementById("extractedFieldLabel");
 const nameText = document.getElementById("nameText");
 const upiText = document.getElementById("upiText");
 const extraMeta = document.getElementById("extraMeta");
+const rawQrBox = document.getElementById("rawQrBox");
 const avatar = document.getElementById("avatar");
 const copyButton = document.getElementById("copyButton");
 const copyLabel = document.getElementById("copyLabel");
 
-let extractedUPI = "";
+let extractedValue = "";
 let extractedName = "";
 let imageURL = null;
+let activeImage = null;
 let messageTimer = null;
 let copyTimer = null;
 
@@ -703,7 +759,17 @@ function hideMessage() {
   message.className = "message";
 }
 
+function cancelActiveImage() {
+  if (activeImage) {
+    activeImage.onload = null;
+    activeImage.onerror = null;
+    activeImage.src = "";
+    activeImage = null;
+  }
+}
+
 function clearImageURL() {
+  cancelActiveImage();
   if (imageURL) {
     URL.revokeObjectURL(imageURL);
     imageURL = null;
@@ -712,14 +778,15 @@ function clearImageURL() {
 
 function formatBytes(bytes) {
   if (bytes < 1024) return bytes + " B";
-  return (bytes / 1024).toFixed(1) + " KB";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
 }
 
 function scanCanvasRegion(sx, sy, sw, sh, maxDim = 2000, sourceImg = null) {
   const target = sourceImg || canvas;
-  const srcW = sourceImg ? sourceImg.width : sw;
-  const srcH = sourceImg ? sourceImg.height : sh;
-  const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+  const srcW = sourceImg ? sourceImg.naturalWidth || sourceImg.width : sw;
+  const srcH = sourceImg ? sourceImg.naturalHeight || sourceImg.height : sh;
+  const scale = Math.min(1, maxDim / Math.max(srcW, srcH, 1));
 
   canvas.width = Math.max(1, Math.round(sw * scale));
   canvas.height = Math.max(1, Math.round(sh * scale));
@@ -733,41 +800,148 @@ function scanCanvasRegion(sx, sy, sw, sh, maxDim = 2000, sourceImg = null) {
   });
 }
 
+function scanRotated90(img, quarterTurns, maxDim = 1600) {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  const turns = ((quarterTurns % 4) + 4) % 4;
+  const swap = turns % 2 === 1;
+
+  const rotCanvas = document.createElement("canvas");
+  const rctx = rotCanvas.getContext("2d", { willReadFrequently: true });
+
+  const scale = Math.min(1, maxDim / Math.max(srcW, srcH, 1));
+  const w = Math.max(1, Math.round(srcW * scale));
+  const h = Math.max(1, Math.round(srcH * scale));
+
+  rotCanvas.width = swap ? h : w;
+  rotCanvas.height = swap ? w : h;
+
+  rctx.save();
+  rctx.translate(rotCanvas.width / 2, rotCanvas.height / 2);
+  rctx.rotate((turns * Math.PI) / 2);
+  rctx.drawImage(img, -w / 2, -h / 2, w, h);
+  rctx.restore();
+
+  const data = rctx.getImageData(0, 0, rotCanvas.width, rotCanvas.height);
+  return jsQR(data.data, data.width, data.height, {
+    inversionAttempts: "attemptBoth"
+  });
+}
+
 function detectQRFromImage(img) {
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  if (!w || !h) return null;
+
   // 1. Full image pass
-  let code = scanCanvasRegion(0, 0, img.width, img.height, 2000, img);
+  let code = scanCanvasRegion(0, 0, w, h, 2000, img);
   if (code) return code;
 
   // 2. Center crop pass (helpful for screenshots with side UI/margins)
-  const cw = Math.round(img.width * 0.65);
-  const ch = Math.round(img.height * 0.65);
-  const cx = Math.round((img.width - cw) / 2);
-  const cy = Math.round((img.height - ch) / 2);
+  const cw = Math.round(w * 0.65);
+  const ch = Math.round(h * 0.65);
+  const cx = Math.round((w - cw) / 2);
+  const cy = Math.round((h - ch) / 2);
   code = scanCanvasRegion(cx, cy, cw, ch, 1800, img);
   if (code) return code;
 
   // 3. Lower-half center crop (common in payment/bill screenshots)
-  const lw = Math.round(img.width * 0.7);
-  const lh = Math.round(img.height * 0.55);
-  const lx = Math.round((img.width - lw) / 2);
-  const ly = Math.round(img.height * 0.25);
-  return scanCanvasRegion(lx, ly, lw, lh, 1800, img);
+  const lw = Math.round(w * 0.7);
+  const lh = Math.round(h * 0.55);
+  const lx = Math.round((w - lw) / 2);
+  const ly = Math.round(h * 0.25);
+  code = scanCanvasRegion(lx, ly, lw, lh, 1800, img);
+  if (code) return code;
+
+  // 4. Rotated fallbacks (90°, 180°, 270°) for sideways/upside-down captures
+  for (const turns of [1, 2, 3]) {
+    code = scanRotated90(img, turns, 1600);
+    if (code) return code;
+  }
+
+  return null;
 }
+
+browseButton.addEventListener("click", event => {
+  event.stopPropagation();
+  input.click();
+});
+
+uploadArea.addEventListener("click", event => {
+  if (event.target.closest("button")) return;
+  input.click();
+});
+
+uploadArea.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    input.click();
+  }
+});
+
+pasteImageButton.addEventListener("click", async event => {
+  event.stopPropagation();
+
+  if (
+    !navigator.clipboard ||
+    typeof navigator.clipboard.read !== "function" ||
+    !window.isSecureContext
+  ) {
+    showMessage(
+      "Direct clipboard image reading is not supported here. Press Ctrl+V (or Cmd+V) to paste a copied screenshot.",
+      "info"
+    );
+    return;
+  }
+
+  try {
+    const clipboardItems = await navigator.clipboard.read();
+    for (const item of clipboardItems) {
+      const imageType = item.types.find(type => type.startsWith("image/"));
+      if (imageType) {
+        const blob = await item.getType(imageType);
+        const ext = imageType.split("/")[1] || "png";
+        const file = new File([blob], `clipboard-qr.${ext}`, { type: imageType });
+        processFile(file);
+        return;
+      }
+    }
+    showMessage(
+      "No image found in your clipboard. Copy a QR screenshot first, then try again.",
+      "info"
+    );
+  } catch {
+    showMessage(
+      "Clipboard access was blocked or denied. Press Ctrl+V (or Cmd+V) to paste your screenshot.",
+      "info"
+    );
+  }
+});
 
 input.addEventListener("change", () => {
   const file = input.files && input.files[0];
   if (file) processFile(file);
 });
 
-function processFile(file) {
-  hideMessage();
+function resetResultUI() {
   results.classList.remove("visible");
   extraMeta.classList.remove("visible");
   extraMeta.textContent = "";
-  extractedUPI = "";
+  rawQrBox.classList.remove("visible");
+  rawQrBox.textContent = "";
+  extractedValue = "";
   extractedName = "";
+  clearTimeout(copyTimer);
+  copyLabel.textContent = "Copy UPI ID";
+  copyButton.setAttribute("aria-label", "Copy UPI ID (Shortcut: C)");
+  copyButton.title = "Copy UPI ID (Shortcut: C)";
+}
 
-  if (!file.type.startsWith("image/")) {
+function processFile(file) {
+  hideMessage();
+  resetResultUI();
+
+  if (!file.type || !file.type.startsWith("image/")) {
     showMessage("Please select a valid image file.", "error");
     return;
   }
@@ -793,14 +967,15 @@ function processFile(file) {
 
   const currentURL = imageURL;
   const img = new Image();
+  activeImage = img;
 
   img.onload = () => {
-    if (currentURL !== imageURL) return;
+    if (currentURL !== imageURL || activeImage !== img) return;
 
     try {
       const code = detectQRFromImage(img);
 
-      if (!code) {
+      if (!code || !code.data) {
         showMessage(
           "No QR code detected. Try cropping closer to the QR code or using a clearer image.",
           "error"
@@ -818,7 +993,7 @@ function processFile(file) {
   };
 
   img.onerror = () => {
-    if (currentURL !== imageURL) return;
+    if (currentURL !== imageURL || activeImage !== img) return;
     showMessage("Unable to open this image. Please try another file.", "error");
     clearImageURL();
   };
@@ -826,13 +1001,57 @@ function processFile(file) {
   img.src = currentURL;
 }
 
-function parseQR(data) {
-  let url;
+function appendMetaRow(container, label, value) {
+  if (!value) return;
+  const row = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = label + ": ";
+  row.appendChild(strong);
+  row.append(value);
+  container.appendChild(row);
+}
 
+function showRawFallback(rawData, reasonText) {
+  extractedValue = rawData;
+  extractedName = "QR Payload";
+
+  statusBadge.textContent = "RAW TEXT";
+  extractedFieldLabel.textContent = "DECODED QR CONTENT";
+  upiText.textContent = rawData;
+  nameText.textContent = extractedName;
+  avatar.textContent = "Q";
+  copyLabel.textContent = "Copy Content";
+  copyButton.setAttribute("aria-label", "Copy decoded QR content (Shortcut: C)");
+  copyButton.title = "Copy decoded QR content (Shortcut: C)";
+
+  rawQrBox.textContent = "";
+  const strong = document.createElement("strong");
+  strong.textContent = "Raw QR Value: ";
+  rawQrBox.appendChild(strong);
+  rawQrBox.append(rawData);
+  rawQrBox.classList.add("visible");
+
+  results.classList.add("visible");
+  showMessage(reasonText, "info");
+  results.focus({ preventScroll: true });
+  results.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function parseQR(data) {
+  const trimmedData = (data || "").trim();
+  if (!trimmedData) {
+    showMessage("The detected QR code is empty.", "error");
+    return;
+  }
+
+  let url;
   try {
-    url = new URL(data);
+    url = new URL(trimmedData);
   } catch {
-    showMessage("The detected QR code does not contain a valid payment link.", "error");
+    showRawFallback(
+      trimmedData,
+      "QR decoded as plain text rather than a UPI link. You can still copy the raw content below."
+    );
     return;
   }
 
@@ -840,7 +1059,10 @@ function parseQR(data) {
     url.protocol !== "upi:" ||
     url.hostname.toLowerCase() !== "pay"
   ) {
-    showMessage("This QR code is not a standard UPI payment QR.", "error");
+    showRawFallback(
+      trimmedData,
+      "This QR code is not a standard UPI payment link. Raw QR content is shown below for reference."
+    );
     return;
   }
 
@@ -849,39 +1071,40 @@ function parseQR(data) {
   const name = rawName || "UPI User";
   const amount = (url.searchParams.get("am") || "").trim();
   const note = (url.searchParams.get("tn") || "").trim();
+  const merchantCode = (url.searchParams.get("mc") || "").trim();
+  const refId = (url.searchParams.get("tr") || "").trim();
 
   if (!upi || !/^[^@\s]+@[^@\s]+$/.test(upi)) {
-    showMessage("A valid UPI ID could not be found in this QR code.", "error");
+    showRawFallback(
+      trimmedData,
+      "A valid UPI ID was not found in this QR code. Raw QR content is shown below."
+    );
     return;
   }
 
-  extractedUPI = upi;
+  extractedValue = upi;
   extractedName = name;
 
-  upiText.textContent = extractedUPI;
+  statusBadge.textContent = "✓ QR READ";
+  extractedFieldLabel.textContent = "UPI ID";
+  upiText.textContent = extractedValue;
   nameText.textContent = extractedName;
   avatar.textContent = [...extractedName][0] || "U";
+  copyLabel.textContent = "Copy UPI ID";
+  copyButton.setAttribute("aria-label", "Copy UPI ID (Shortcut: C)");
+  copyButton.title = "Copy UPI ID (Shortcut: C)";
 
   extraMeta.innerHTML = "";
-  const parts = [];
-  if (amount) {
-    const amtEl = document.createElement("div");
-    const strong = document.createElement("strong");
-    strong.textContent = "Suggested Amount: ";
-    amtEl.appendChild(strong);
-    amtEl.append("₹" + amount);
-    parts.push(amtEl);
-  }
-  if (note) {
-    const noteEl = document.createElement("div");
-    const strong = document.createElement("strong");
-    strong.textContent = "Note: ";
-    noteEl.appendChild(strong);
-    noteEl.append(note);
-    parts.push(noteEl);
-  }
-  if (parts.length > 0) {
-    parts.forEach(el => extraMeta.appendChild(el));
+  const formattedAmount = amount
+    ? (Number.isFinite(Number(amount)) ? "₹" + Number(amount).toString() : "₹" + amount)
+    : "";
+
+  appendMetaRow(extraMeta, "Suggested Amount", formattedAmount);
+  appendMetaRow(extraMeta, "Note", note);
+  appendMetaRow(extraMeta, "Merchant Code", merchantCode);
+  appendMetaRow(extraMeta, "Reference ID", refId);
+
+  if (extraMeta.childNodes.length > 0) {
     extraMeta.classList.add("visible");
   }
 
@@ -892,33 +1115,44 @@ function parseQR(data) {
     "success"
   );
 
+  results.focus({ preventScroll: true });
   results.scrollIntoView({
     behavior: "smooth",
     block: "nearest"
   });
 }
 
-// Copy only the UPI ID. No payment is initiated.
+// Copy only the extracted UPI ID or fallback QR content. No payment is initiated.
 async function copyUPI() {
-  if (!extractedUPI) return;
+  if (!extractedValue) return;
+
+  const isUpi = extractedFieldLabel.textContent === "UPI ID";
+  const defaultLabel = isUpi ? "Copy UPI ID" : "Copy Content";
+  const copiedToast = isUpi
+    ? "UPI ID copied. Paste it into your payment app."
+    : "QR content copied to clipboard.";
+
+  const markCopied = () => {
+    copyLabel.textContent = "Copied!";
+    copyButton.setAttribute("aria-label", "Copied to clipboard");
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copyLabel.textContent = defaultLabel;
+      copyButton.setAttribute("aria-label", `${defaultLabel} (Shortcut: C)`);
+    }, 2000);
+    showTemporaryMessage(copiedToast, "success");
+  };
 
   try {
     if (!navigator.clipboard || !window.isSecureContext) {
       throw new Error("Clipboard unavailable");
     }
 
-    await navigator.clipboard.writeText(extractedUPI);
-    copyLabel.textContent = "Copied!";
-
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-      copyLabel.textContent = "Copy UPI ID";
-    }, 2000);
-
-    showTemporaryMessage("UPI ID copied. Paste it into your payment app.", "success");
+    await navigator.clipboard.writeText(extractedValue);
+    markCopied();
   } catch {
     const textArea = document.createElement("textarea");
-    textArea.value = extractedUPI;
+    textArea.value = extractedValue;
     textArea.setAttribute("readonly", "");
     textArea.style.position = "fixed";
     textArea.style.opacity = "0";
@@ -937,16 +1171,10 @@ async function copyUPI() {
     textArea.remove();
 
     if (copied) {
-      copyLabel.textContent = "Copied!";
-      showTemporaryMessage("UPI ID copied. Paste it into your payment app.", "success");
-
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        copyLabel.textContent = "Copy UPI ID";
-      }, 2000);
+      markCopied();
     } else {
       showMessage(
-        "Automatic copying was blocked. Select the displayed UPI ID and copy it manually.",
+        "Automatic copying was blocked. Select the displayed value and copy it manually.",
         "error"
       );
     }
@@ -957,7 +1185,7 @@ copyButton.addEventListener("click", copyUPI);
 
 // Quick 'C' shortcut when results are visible and not typing in an input
 window.addEventListener("keydown", event => {
-  if (!extractedUPI) return;
+  if (!extractedValue) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
@@ -995,17 +1223,10 @@ document.getElementById("paytmButton").addEventListener("click", () => {
 
 document.getElementById("resetButton").addEventListener("click", () => {
   input.value = "";
-  extractedUPI = "";
-  extractedName = "";
-
-  clearTimeout(copyTimer);
-  copyLabel.textContent = "Copy UPI ID";
-
+  resetResultUI();
   clearImageURL();
+
   fileInfo.classList.remove("visible");
-  results.classList.remove("visible");
-  extraMeta.classList.remove("visible");
-  extraMeta.textContent = "";
   hideMessage();
 
   fileName.textContent = "";
@@ -1015,6 +1236,7 @@ document.getElementById("resetButton").addEventListener("click", () => {
   canvas.width = 0;
   canvas.height = 0;
 
+  uploadArea.focus({ preventScroll: true });
   uploadArea.scrollIntoView({
     behavior: "smooth",
     block: "center"
