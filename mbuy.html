@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Myntra URL Cleaner</title>
-
+    <link rel="icon" href="https://i.vgy.me/9hjhSy.png" />
     <style>
       * {
         box-sizing: border-box;
@@ -127,18 +127,14 @@
       <label>Choose Cleaning Mode</label>
 
       <select id="mode" onchange="handleModeChange()">
-        <!-- <option value="all">Keep All /buy URLs</option> -->
         <option value="unique">Keep Only 1 Product URL Per Brand</option>
         <option value="brand_base">
           Keep Unique Brand URLs (/brand-category)
         </option>
-        <!-- <option value="remove_dupes">
-          Full Remove: Drop All URLs of Duplicate Brands
-        </option> -->
       </select>
 
       <div class="note" id="mode-note">
-        Keeps every unique /buy product link found in the input.
+        Unique mode keeps the first full product URL found for each brand.
       </div>
 
       <label>Input URLs</label>
@@ -165,6 +161,8 @@
     </div>
 
     <script>
+      const inputEl = document.getElementById("input");
+
       function handleModeChange() {
         updateNote();
         cleanURLs();
@@ -197,7 +195,7 @@
       }
 
       function cleanURLs() {
-        const input = document.getElementById("input").value;
+        const input = inputEl.value;
         const mode = document.getElementById("mode").value;
 
         if (!input.trim()) {
@@ -276,6 +274,18 @@
          Removed: ${urls.length - results.length}`;
       }
 
+      // Focus input, add a new line if needed, and move cursor to the new line
+      function prepareNextLine() {
+        inputEl.focus();
+        const val = inputEl.value;
+        if (val.trim().length > 0 && !val.endsWith("\n")) {
+          inputEl.value = val + "\n";
+        }
+        const len = inputEl.value.length;
+        inputEl.setSelectionRange(len, len);
+        inputEl.scrollTop = inputEl.scrollHeight;
+      }
+
       function copyURLs() {
         const output = document.getElementById("output");
 
@@ -295,13 +305,36 @@
       }
 
       function clearAll() {
-        document.getElementById("input").value = "";
+        inputEl.value = "";
         document.getElementById("output").value = "";
         document.getElementById("stats").innerHTML = "Waiting for URLs...";
+        inputEl.focus();
       }
 
-      // Run automatically whenever text is pasted, typed, or edited
-      document.getElementById("input").addEventListener("input", cleanURLs);
+      // Run automatically whenever text is typed or edited
+      inputEl.addEventListener("input", cleanURLs);
+
+      // After pasting, clean immediately and jump cursor to a fresh new line
+      inputEl.addEventListener("paste", () => {
+        setTimeout(() => {
+          cleanURLs();
+          prepareNextLine();
+        }, 0);
+      });
+
+      // When returning to this browser tab or window, focus input on a new line
+      window.addEventListener("focus", prepareNextLine);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          prepareNextLine();
+        }
+      });
+
+      // Focus input automatically when the page first opens
+      window.addEventListener("load", () => {
+        updateNote();
+        prepareNextLine();
+      });
     </script>
   </body>
 </html>
