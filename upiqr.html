@@ -1,8 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=974dc0f2-2286-4fa9-8b92-31dabb27bf5c
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#6525b5">
 <title>UPI QR Payment Helper</title>
@@ -35,7 +37,7 @@
   --danger: #c03945;
 }
 
-* { box-sizing: border-box; }
+- { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -720,7 +722,7 @@ function processFile(file) {
     return;
   }
 
-  fileName.textContent = file.name;
+  fileName.textContent = file.name || "Pasted image";
   fileSize.textContent = formatBytes(file.size);
   fileInfo.classList.add("visible");
 
@@ -957,6 +959,23 @@ uploadArea.addEventListener("drop", event => {
                event.dataTransfer.files[0];
 
   if (file) processFile(file);
+});
+
+// Paste (Ctrl+V) support
+window.addEventListener("paste", event => {
+  const items = event.clipboardData && event.clipboardData.items;
+  if (!items) return;
+
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type.startsWith("image/")) {
+      const file = items[i].getAsFile();
+      if (file) {
+        event.preventDefault();
+        processFile(file);
+        break;
+      }
+    }
+  }
 });
 
 window.addEventListener("beforeunload", clearImageURL);
