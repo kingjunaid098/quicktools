@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPOnline Internship 3.0: My Plan Mindmap</title>
+  <link rel="icon" type="image/x-icon" href="https://i.vgy.me/bLEFaI.png">
+<style>
+  :root {
+    --bg: #eef2f6;
+    --ink: #14283b;
+    --muted: #4a5d70;
+    --line: #9fb0c1;
+    --root: #14283b;
+    --leaf-bg: #ffffff;
+    --btn-bg: #ffffff;
+    --btn-ink: #14283b;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1a26;
+      --ink: #e6eef6;
+      --muted: #a9bacb;
+      --line: #4a6075;
+      --root: #1f3a55;
+      --leaf-bg: #172838;
+      --btn-bg: #172838;
+      --btn-ink: #e6eef6;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 40px 24px 64px;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  header { max-width: 1100px; margin: 0 auto 28px; }
+  h1 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  header p { margin: 0 0 16px; color: var(--muted); max-width: 62ch; }
+  .tools { display: flex; gap: 10px; }
+  .tools button {
+    font: inherit; font-size: 0.9rem; cursor: pointer;
+    padding: 7px 16px; border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--btn-bg); color: var(--btn-ink);
+  }
+  .tools button:hover { border-color: var(--ink); }
+  button:focus-visible, summary:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }
+
+  .map {
+    max-width: 1100px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(230px, 290px) 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .root {
+    position: relative;
+    background: var(--root); color: #fff;
+    padding: 28px 24px; border-radius: 26px;
+  }
+  .root::after {
+    content: ""; position: absolute; left: 100%; top: 50%;
+    width: 56px; height: 2px; background: var(--line);
+  }
+  .root h2 {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px;
+  }
+  .root .big { font-size: 2.3rem; font-weight: 700; line-height: 1; margin: 14px 0 2px; }
+  .root p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
+
+  .branches { position: relative; display: grid; gap: 16px; padding-left: 40px; }
+  .branches::before {
+    content: ""; position: absolute; left: 0; top: 24px; bottom: 24px;
+    width: 2px; background: var(--line);
+  }
+  .branch { position: relative; }
+  .branch::before {
+    content: ""; position: absolute; left: -40px; top: 22px;
+    width: 40px; height: 2px; background: var(--line);
+  }
+  summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+    background: var(--c); color: #fff;
+    padding: 10px 20px; border-radius: 999px;
+    font-weight: 600; font-size: 1.02rem;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-weight: 400; font-size: 1.2rem; line-height: 1; }
+  details[open] > summary::after { content: "\2212"; }
+  .leaves {
+    list-style: none; margin: 10px 0 4px 24px; padding: 0 0 0 18px;
+    border-left: 2px solid var(--c);
+    display: grid; gap: 6px;
+  }
+  .leaves li {
+    background: var(--leaf-bg);
+    padding: 8px 14px; border-radius: 12px;
+    font-size: 0.95rem;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent);
+  }
+  .leaves li small { display: block; color: var(--muted); font-size: 0.82rem; }
+  footer { max-width: 1100px; margin: 36px auto 0; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 760px) {
+    body { padding: 28px 16px 48px; }
+    .map { grid-template-columns: 1fr; gap: 28px; }
+    .root::after { display: none; }
+    .branches { padding-left: 22px; }
+    .branch::before { left: -22px; width: 22px; }
+    .leaves { margin-left: 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>MPOnline Internship 3.0: my plan</h1>
+  <p>Where I stand, what the test needs, what score to aim for, and how to get there. Click a branch to open or close it.</p>
+  <div class="tools">
+    <button type="button" id="openAll">Expand all</button>
+    <button type="button" id="closeAll">Collapse all</button>
+  </div>
+</header>
+
+<main class="map">
+  <section class="root" aria-label="Centre of the mindmap">
+    <h2>Get the best test score I can</h2>
+    <p>Academics are fixed at</p>
+    <div class="big">27.2 / 40</div>
+    <p>The entrance test is the other 60 points, and each correct answer adds 1.2.</p>
+  </section>
+
+  <div class="branches">
+
+    <details class="branch" style="--c:#0f766e" open>
+      <summary>Where I stand</summary>
+      <ul class="leaves">
+        <li>10th 81.8%, 12th 64.6%, B.Tech CSE 62.8%</li>
+        <li>All above the 45% minimum, so I am eligible</li>
+        <li>10th + 12th average 73.2% gives 14.64 points<small>I assumed an average, so check the portal wording</small></li>
+        <li>B.Tech 62.8% gives 12.56 points</li>
+        <li>Starting from zero in the technical topics</li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#b45309">
+      <summary>Dates, fees and rules</summary>
+      <ul class="leaves">
+        <li>Applications close 11 Dec 2026</li>
+        <li>Entrance test in the 3rd week of Dec, merit list in the 4th week</li>
+        <li>Fee ₹1,499 + 18% GST, non-refundable</li>
+        <li>Top 100 get seats, 50 more are waitlisted</li>
+        <li>Document check in person, NOC needed, 5 months at IT Park, Bhopal</li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#1d4ed8">
+      <summary>The test</summary>
+      <ul class="leaves">
+        <li>50 questions, 1 mark each, no negative marking</li>
+        <li>25 on aptitude, English and reasoning, 25 on domain knowledge</li>
+        <li>About 60 minutes, so roughly 72 seconds a question<small>Duration is from me, the rulebook does not state it</small></li>
+        <li>Each correct answer adds 1.2 merit points</li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#6d28d9">
+      <summary>Score targets</summary>
+      <ul class="leaves">
+        <li>Maximum: 50 / 50 gives a merit score of 87.2</li>
+        <li>Good preparation: 35 to 42, merit about 69 to 77</li>
+        <li>Excellent preparation: 43 to 47, merit about 79 to 83</li>
+        <li>Aim for 40 or more, below 30 is risky<small>Estimates only, the real cutoff depends on other applicants</small></li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#be123c">
+      <summary>What to study first</summary>
+      <ul class="leaves">
+        <li>Quick theory: computer basics, SDLC, testing, AI, security</li>
+        <li>Learn from zero: SQL, Python basics, tracing code by hand</li>
+        <li>Aptitude, reasoning and English (half the paper)</li>
+        <li>Definitions and differences first, depth later</li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#15803d">
+      <summary>How much to practise</summary>
+      <ul class="leaves">
+        <li>About 900 to 1,200 questions, 100 to 130 a day</li>
+        <li>Aptitude 300 to 400, code tracing 150 to 200, SQL 80 to 100</li>
+        <li>Theory 200 to 300, English about 100</li>
+        <li>3 to 5 full mocks, timed at 50 questions in 60 minutes</li>
+        <li>Write down every mistake and redo it after 2 days</li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#4338ca">
+      <summary>Exam day strategy</summary>
+      <ul class="leaves">
+        <li>First pass: answer the quick ones, skip the long ones</li>
+        <li>Theory takes 20 to 40 s, aptitude 60 to 90 s, code 60 to 120 s</li>
+        <li>Stuck for over 2 minutes: guess and move on</li>
+        <li>Remove options you know are wrong before guessing</li>
+        <li>Last 5 minutes: fill every blank, there is no penalty</li>
+      </ul>
+    </details>
+
+    <details class="branch" style="--c:#475569">
+      <summary>8 to 10 day schedule</summary>
+      <ul class="leaves">
+        <li>Days 1 and 2: computer basics, SDLC, testing</li>
+        <li>Day 3: AI and security</li>
+        <li>Days 4 and 5: SQL and programming basics</li>
+        <li>Days 6 and 7: aptitude, reasoning, English</li>
+        <li>Last days: timed mocks and weak spots</li>
+      </ul>
+    </details>
+
+  </div>
+</main>
+
+<footer>Based on the MPOnline Internship 3.0 rulebook and syllabus. Score ranges and practice numbers are estimates, not official figures.</footer>
+
+<script>
+  var all = function () { return document.querySelectorAll("details.branch"); };
+  document.getElementById("openAll").addEventListener("click", function () {
+    all().forEach(function (d) { d.open = true; });
+  });
+  document.getElementById("closeAll").addEventListener("click", function () {
+    all().forEach(function (d) { d.open = false; });
+  });
+</script>
+</body>
+</html>
