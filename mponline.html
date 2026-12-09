@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPOnline Internship Exam — Interactive Study Roadmap</title>
+  
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Smooth accordion transition */
+    .accordion-content {
+      transition: max-height 0.35s ease-in-out, opacity 0.25s ease-in-out;
+    }
+
+    /* Custom checkbox bounce */
+    @keyframes checkPop {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    .check-pop {
+      animation: checkPop 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-800 pb-20">
+
+  <!-- Sticky Top Progress & Controls Dashboard -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      
+      <!-- Top Row: Title + Action Buttons -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
+                MPOnline Exam Study Roadmap
+              </h1>
+              <p class="text-xs text-slate-500 font-normal">
+                Interactive Syllabus Tracker &bull; Auto-saves locally
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls: Target Date + Save + Reset -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Target Date Input -->
+          <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+            <label for="target-date" class="font-medium text-slate-600 whitespace-nowrap flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              Target:
+            </label>
+            <input 
+              type="date" 
+              id="target-date" 
+              class="bg-transparent text-slate-800 font-medium focus:outline-none cursor-pointer"
+              title="Set your target exam date"
+            />
+          </div>
+
+          <!-- Save Progress Button -->
+          <button 
+            id="save-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white shadow-sm transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            Save Progress
+          </button>
+
+          <!-- Reset Progress Button -->
+          <button 
+            id="reset-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 active:scale-[0.98] transition cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Middle Row: Overall Progress Bar & Target Pacing -->
+      <div class="mt-3.5 pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+          <div class="flex items-center gap-3">
+            <span class="font-semibold text-slate-800">
+              Overall Progress: <span id="overall-percent" class="text-indigo-600 font-bold">0%</span>
+            </span>
+            <span id="overall-count" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+              0 / 0 Completed
+            </span>
+          </div>
+
+          <!-- Target Pace Indicator -->
+          <div id="target-status" class="text-slate-500 font-medium flex items-center gap-1.5">
+            <span>Set a target exam date to calculate daily pace</span>
+          </div>
+        </div>
+
+        <!-- Animated Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div 
+            id="overall-bar" 
+            class="h-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-emerald-500 rounded-full transition-all duration-500 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Search, Status Filters, Expand/Collapse All -->
+      <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input 
+            type="text" 
+            id="search-input"
+            placeholder="Search topics, SQL, OOP, testing, aptitude..."
+            class="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+          />
+          <button 
+            id="clear-search" 
+            type="button" 
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+            title="Clear search"
+          >&times;</button>
+        </div>
+
+        <!-- Filter Pills & Accordion Toggles -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="inline-flex p-0.5 bg-slate-100 rounded-xl text-xs font-medium" role="group">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1 rounded-lg bg-white text-indigo-600 shadow-xs transition cursor-pointer">All</button>
+            <button type="button" data-filter="pending" class="filter-btn px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Pending</button>
+            <button type="button" data-filter="completed" class="filter-btn px-3 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Completed</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-xs">
+            <button id="expand-all-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium transition cursor-pointer">
+              Expand All
+            </button>
+            <button id="collapse-all-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium transition cursor-pointer">
+              Collapse All
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+    <!-- Collapsible Study Guide & Reference Card -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <button 
+        id="guide-toggle" 
+        type="button"
+        class="w-full px-5 py-4 flex items-center justify-between text-left bg-gradient-to-r from-indigo-50/70 via-white to-slate-50 hover:from-indigo-50 transition cursor-pointer"
+      >
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-slate-900">
+              How to Use This Roadmap, Recommended Order &amp; 6-Phase Study Plan
+            </h2>
+            <p class="text-xs text-slate-500">
+              Click to view study methodology, subject sequence table, and exam progression guide
+            </p>
+          </div>
+        </div>
+        <svg id="guide-chevron" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="guide-body" class="hidden border-t border-slate-100 p-5 sm:p-6 space-y-6 text-xs sm:text-sm text-slate-600">
+        
+        <!-- How to Use -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">How to Use This Roadmap</h3>
+          <p class="leading-relaxed mb-3">
+            Follow the sequence within each subject. Build the fundamentals first, practise the intermediate topics, and then move to the advanced or application-oriented topics. Tick off each item only after you can explain it and solve basic questions without relying entirely on notes.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold text-[11px] mb-1.5">BASIC</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Learn definitions, terminology, core concepts and simple examples.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-bold text-[11px] mb-1.5">INTERMEDIATE</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Apply concepts in practical examples and combine related ideas.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 font-bold text-[11px] mb-1.5">ADVANCED</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Handle multi-step problems, edge cases, integration and exam-style applications.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-bold text-[11px] mb-1.5">REVISION</span>
+              <p class="text-xs text-slate-600 leading-relaxed">Revisit definitions, common mistakes, practice questions and topics that need more work.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended Subject Order & At-a-Glance Syllabus -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2">
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2.5">Recommended Subject Order</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                    <th class="py-2.5 px-3 font-semibold w-14">Order</th>
+                    <th class="py-2.5 px-3 font-semibold">Subject</th>
+                    <th class="py-2.5 px-3 font-semibold">Why this order</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">1</td><td class="py-2 px-3 font-medium text-slate-800">Computer Fundamentals</td><td class="py-2 px-3 text-slate-600">Build general computer and internet foundations.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">2</td><td class="py-2 px-3 font-medium text-slate-800">Programming Core Concepts</td><td class="py-2 px-3 text-slate-600">Learn programming logic and the building blocks of code.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">3</td><td class="py-2 px-3 font-medium text-slate-800">Problem Solving Skills</td><td class="py-2 px-3 text-slate-600">Develop a systematic approach to solving problems.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">4</td><td class="py-2 px-3 font-medium text-slate-800">Database Management System (DBMS)</td><td class="py-2 px-3 text-slate-600">Understand data storage and querying.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">5</td><td class="py-2 px-3 font-medium text-slate-800">Software Engineering</td><td class="py-2 px-3 text-slate-600">Understand how software is planned, built and maintained.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">6</td><td class="py-2 px-3 font-medium text-slate-800">Quality Assurance &amp; Software Testing</td><td class="py-2 px-3 text-slate-600">Learn how software quality is checked.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">7</td><td class="py-2 px-3 font-medium text-slate-800">Application Security</td><td class="py-2 px-3 text-slate-600">Understand common application risks and safeguards.</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold text-indigo-600">8</td><td class="py-2 px-3 font-medium text-slate-800">Emerging Technologies &amp; Artificial Intelligence</td><td class="py-2 px-3 text-slate-600">Study modern technology concepts and responsible AI.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2.5 text-xs bg-amber-50/80 border border-amber-200/80 text-amber-800 rounded-xl px-3.5 py-2">
+              <strong>Note:</strong> <em>Aptitude &amp; Logical Reasoning</em> is included as a separate practice track (Subject 9 below). It can be studied alongside the technical subjects.
+            </p>
+          </div>
+
+          <!-- Quick Jump Navigation -->
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2.5">At-a-Glance Jump Links</h3>
+            <div id="quick-nav-links" class="flex flex-col gap-1.5 text-xs">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggested Study Progression -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-1">Suggested Study Progression</h3>
+          <p class="text-xs text-slate-500 mb-3">Use this as a flexible sequence rather than a fixed timetable. Spend more time on topics that are new or difficult for you.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="font-bold text-indigo-700 mb-1">Phase 1 — Foundations</div>
+              <p class="text-slate-600">Computer Fundamentals; programming variables, data types, operators and output; numerical foundations.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="font-bold text-indigo-700 mb-1">Phase 2 — Core Logic</div>
+              <p class="text-slate-600">Conditionals, loops, functions, arrays, strings; problem decomposition and algorithmic thinking; arithmetic aptitude.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="font-bold text-indigo-700 mb-1">Phase 3 — Technical Core</div>
+              <p class="text-slate-600">DBMS foundations and SQL; SDLC and software design; software testing foundations.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="font-bold text-indigo-700 mb-1">Phase 4 — Applied Concepts</div>
+              <p class="text-slate-600">Joins, aggregates and PL/SQL fundamentals; testing types and defect tracking; Git and maintenance.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="font-bold text-indigo-700 mb-1">Phase 5 — Security &amp; Modern Tech</div>
+              <p class="text-slate-600">Application security concepts and vulnerabilities; AI, ML, cloud and emerging technologies; responsible AI.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="font-bold text-indigo-700 mb-1">Phase 6 — Consolidation</div>
+              <p class="text-slate-600">Mixed practice, output prediction, edge cases, basic data interpretation and revision across all subjects.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+      <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-semibold text-slate-800">No matching syllabus topics found</h3>
+      <p class="text-xs text-slate-500 mt-1">Try clearing your search query or switching the status filter back to "All".</p>
+    </div>
+
+    <!-- Subjects & Final Master Checklist Container -->
+    <div id="roadmap-container" class="space-y-5">
+      <!-- Dynamically populated by JavaScript -->
+    </div>
+
+    <!-- Important Note About the Source Footer Card -->
+    <footer class="bg-slate-100/80 border border-slate-200/80 rounded-2xl p-5 text-xs text-slate-600 leading-relaxed">
+      <div class="flex items-start gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <h4 class="font-semibold text-slate-800 mb-1">Important Note About the Source</h4>
+          <p>
+            This document reorganises the topics listed in the supplied one-page MPOnline Internship Entrance Examination syllabus into a suggested beginner-to-advanced learning order. The original syllabus lists subject areas and topic names but does not specify chapter-wise sequencing, marks, question weightage, exam duration or a difficulty level. The progression and readiness checklists in this document are study-planning aids, not additional official exam requirements.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div 
+    id="toast" 
+    class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"
+  >
+    <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </span>
+    <span id="toast-message">Progress Saved!</span>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div 
+    id="reset-modal" 
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 transform transition-all">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Reset All Study Progress?</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
+        This will uncheck all completed topics, readiness checks, and clear your saved target exam date from this browser. This action cannot be undone.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button 
+          id="cancel-reset-btn" 
+          type="button" 
+          class="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button 
+          id="confirm-reset-btn" 
+          type="button" 
+          class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition cursor-pointer"
+        >
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Structured Syllabus Data -->
+  <script>
+    const STORAGE_KEY = 'mponline_roadmap_progress_v1';
+    const TARGET_DATE_KEY = 'mponline_roadmap_target_date_v1';
+
+    // Complete Syllabus Data Structure
+    const ROADMAP_DATA = [
+      {
+        id: 'subj-1',
+        badge: 'Subject 1',
+        title: '1. Computer Fundamentals',
+        description: 'Start here. This subject introduces the basic components of a computer and the foundations of networking and web communication.',
+        groups: [
+          {
+            level: 'Level 1 — Basic Foundations',
+            items: [
+              'Hardware and software: meaning, purpose and differences.',
+              'Computer architecture basics: understand the broad structure and role of computer components.',
+              'Input devices: purpose and common examples.',
+              'Output devices: purpose and common examples.',
+              'Memory units: understand how computer memory and storage capacity are measured.'
+            ]
+          },
+          {
+            level: 'Level 2 — Number Systems',
+            items: [
+              'Number systems: understand the idea of representing values using different bases.',
+              'Practise basic conversions and simple number-system questions.'
+            ]
+          },
+          {
+            level: 'Level 3 — Internet and Networking',
+            items: [
+              'Internet and networking fundamentals.',
+              'IP address: purpose and basic meaning.',
+              'HTTP and HTTPS: understand their role in web communication.',
+              'Client-server architecture: understand how clients and servers communicate.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can distinguish hardware from software.',
+              'I can explain input, output and memory units.',
+              'I understand the purpose of number systems.',
+              'I can describe IP addresses, HTTP/HTTPS and client-server architecture.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-2',
+        badge: 'Subject 2',
+        title: '2. Programming Core Concepts',
+        description: 'Study the programming building blocks in sequence. Use one programming language consistently for practice unless your course or exam instructions specify a language.',
+        groups: [
+          {
+            level: 'Level 1 — First Programming Concepts',
+            items: [
+              'Variables: storing and naming values.',
+              'Data types: kinds of values handled by a program.',
+              'Operators: arithmetic, comparison and logical operations.',
+              'Output prediction: trace simple statements and determine what a program displays.'
+            ]
+          },
+          {
+            level: 'Level 2 — Program Flow and Reusable Code',
+            items: [
+              'Conditional statements: make decisions using conditions.',
+              'Loops: repeat instructions and understand loop execution.',
+              'Functions: organise code into reusable blocks; understand inputs and outputs.'
+            ]
+          },
+          {
+            level: 'Level 3 — Working with Data',
+            items: [
+              'Arrays: store and access collections of values.',
+              'Strings: work with text and common string operations.'
+            ]
+          },
+          {
+            level: 'Level 4 — Advanced Foundations',
+            items: [
+              'Basic recursion: understand a function calling itself and trace simple recursive examples.',
+              'Basic OOP concepts — Class and Object.',
+              'Inheritance: understand how one class can derive from another.',
+              'Polymorphism: understand the same interface or operation taking different forms.'
+            ]
+          },
+          {
+            level: 'Level 5 — Integrated Practice',
+            items: [
+              'Basic problem solving through small programs.',
+              'Combine variables, conditions, loops, functions, arrays and strings.',
+              'Practise output prediction for short programs and identify common logic errors.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can trace variable values step by step.',
+              'I can use conditions and loops to control program flow.',
+              'I can write and call simple functions.',
+              'I can work with arrays and strings.',
+              'I can explain basic recursion and OOP terms.',
+              'I can predict the output of short code snippets.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-3',
+        badge: 'Subject 3',
+        title: '3. Problem Solving Skills',
+        description: 'This subject supports programming and aptitude. Practise explaining your reasoning, not just arriving at an answer.',
+        groups: [
+          {
+            level: 'Level 1 — Thinking Clearly',
+            items: [
+              'Problem decomposition: break a large problem into smaller parts.',
+              'Logical thinking: identify facts, conditions and relationships.',
+              'Decision making: choose an action based on available information.'
+            ]
+          },
+          {
+            level: 'Level 2 — Designing a Solution',
+            items: [
+              'Algorithmic thinking: plan a sequence of steps to solve a problem.',
+              'Logical and situational problem solving: apply reasoning to practical situations.',
+              'Basic data handling logic: decide how information should be organised and processed.'
+            ]
+          },
+          {
+            level: 'Level 3 — Testing and Improving Solutions',
+            items: [
+              'Edge cases: consider unusual, boundary or unexpected inputs.',
+              'Algorithm efficiency: understand that different solutions can require different amounts of time or resources.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can break a problem into smaller tasks.',
+              'I can write clear step-by-step logic.',
+              'I remember to test boundary and unusual cases.',
+              'I can compare simple solutions for efficiency.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-4',
+        badge: 'Subject 4',
+        title: '4. Database Management System (DBMS)',
+        description: 'Learn how data is organised before moving to SQL commands and multi-table queries.',
+        groups: [
+          {
+            level: 'Level 1 — Database Foundations',
+            items: [
+              'Introduction to DBMS: purpose and basic terminology.',
+              'RDBMS concepts: understand relational databases.',
+              'Tables, rows and columns: understand the structure of tabular data.'
+            ]
+          },
+          {
+            level: 'Level 2 — Keys and Data Rules',
+            items: [
+              'Primary key: identify a record uniquely.',
+              'Foreign key: understand relationships between tables.',
+              'Constraints: understand rules applied to data.'
+            ]
+          },
+          {
+            level: 'Level 3 — Database Design',
+            items: [
+              'Normalization basics: understand why data is organised to reduce avoidable duplication and inconsistencies.'
+            ]
+          },
+          {
+            level: 'Level 4 — SQL Foundations',
+            items: [
+              'SQL queries: understand the purpose and structure of basic queries.',
+              'DDL (Data Definition Language).',
+              'DML (Data Manipulation Language).',
+              'DQL (Data Query Language).'
+            ]
+          },
+          {
+            level: 'Level 5 — Querying and Analysis',
+            items: [
+              'Joins: retrieve related information from multiple tables.',
+              'Aggregate functions: perform calculations over groups of records.',
+              'GROUP BY: group rows for summarisation.',
+              'ORDER BY: sort query results.'
+            ]
+          },
+          {
+            level: 'Level 6 — Procedural SQL',
+            items: [
+              'PL/SQL fundamentals: introductory concepts of procedural extensions to SQL.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can explain tables, rows, columns and relational databases.',
+              'I understand primary keys, foreign keys and constraints.',
+              'I can distinguish DDL, DML and DQL.',
+              'I can write basic SQL queries.',
+              'I understand joins, aggregate functions, GROUP BY and ORDER BY.',
+              'I know what PL/SQL is used for.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-5',
+        badge: 'Subject 5',
+        title: '5. Software Engineering',
+        description: 'Study the software development process from understanding a requirement to maintaining a working product.',
+        groups: [
+          {
+            level: 'Level 1 — Software Development Overview',
+            items: [
+              'Software Development Life Cycle (SDLC): purpose and broad stages.',
+              'Development process: understand the sequence of work involved in creating software.'
+            ]
+          },
+          {
+            level: 'Level 2 — Planning and Design',
+            items: [
+              'Requirement analysis: identify and understand what users or stakeholders need.',
+              'Software design: plan the structure and behaviour of the proposed solution.'
+            ]
+          },
+          {
+            level: 'Level 3 — SDLC Models',
+            items: [
+              'Waterfall model: understand its sequential approach.',
+              'Agile model: understand iterative and incremental development.',
+              'Spiral model: understand its cycle-based, risk-aware approach.',
+              'Compare the basic characteristics and use of the three models.'
+            ]
+          },
+          {
+            level: 'Level 4 — Team Practices and Maintenance',
+            items: [
+              'Documentation: record requirements, design and development information.',
+              'Version control basics (Git): understand tracking and managing changes to code.',
+              'Software maintenance: understand work performed after software is delivered.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can explain the purpose of SDLC.',
+              'I can compare Waterfall, Agile and Spiral at a basic level.',
+              'I understand requirement analysis and software design.',
+              'I know why documentation, Git and maintenance matter.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-6',
+        badge: 'Subject 6',
+        title: '6. Quality Assurance & Software Testing',
+        description: 'Learn the purpose of testing, the major testing types and how defects are documented and tracked.',
+        groups: [
+          {
+            level: 'Level 1 — Testing Foundations',
+            items: [
+              'Introduction to software testing: purpose and basic terminology.',
+              'Types of testing: understand why different testing approaches are used.',
+              'Manual testing: checking software through human-executed steps.'
+            ]
+          },
+          {
+            level: 'Level 2 — Testing Categories',
+            items: [
+              'Functional testing: check whether features behave as required.',
+              'Non-functional testing: check quality characteristics beyond specific features.'
+            ]
+          },
+          {
+            level: 'Level 3 — Testing by Scope or Purpose',
+            items: [
+              'Unit testing.',
+              'Integration testing.',
+              'System testing.',
+              'Regression testing.',
+              'Smoke testing.'
+            ]
+          },
+          {
+            level: 'Level 4 — Test Design and Defect Tracking',
+            items: [
+              'Test cases: understand how to describe steps, inputs and expected results.',
+              'Bug life cycle: understand the stages through which a reported defect may move.',
+              'Severity and priority: distinguish impact from urgency of fixing a defect.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can explain why software is tested.',
+              'I can distinguish functional and non-functional testing.',
+              'I can explain unit, integration and system testing.',
+              'I understand regression and smoke testing.',
+              'I can describe a test case and the bug life cycle.',
+              'I can distinguish severity from priority.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-7',
+        badge: 'Subject 7',
+        title: '7. Application Security',
+        description: 'Begin with security principles, then study common vulnerabilities and the basic controls used to reduce risk.',
+        groups: [
+          {
+            level: 'Level 1 — Security Foundations',
+            items: [
+              'Fundamentals of application security.',
+              'Secure coding practices: understand the idea of writing code with security in mind.',
+              'Authentication: verify who a user is.',
+              'Authorization: determine what an authenticated user is allowed to do.'
+            ]
+          },
+          {
+            level: 'Level 2 — User and Input Protection',
+            items: [
+              'User session management: understand how applications maintain user sessions.',
+              'Input validation: check and handle data supplied to an application.',
+              'Access control: restrict access to resources and actions.'
+            ]
+          },
+          {
+            level: 'Level 3 — Common Application Vulnerabilities',
+            items: [
+              'SQL Injection: understand the risk of unsafe database query construction.',
+              'Cross-Site Scripting (XSS): understand the risk of untrusted script content in web pages.',
+              'Cross-Site Request Forgery (CSRF): understand the risk of unwanted actions triggered through a user\'s authenticated session.'
+            ]
+          },
+          {
+            level: 'Level 4 — Protecting Data and Communication',
+            items: [
+              'Password hashing: understand why passwords should be stored as hashes rather than plain text.',
+              'Data encryption: understand protection of data through cryptographic methods.',
+              'HTTPS/SSL: understand secure communication and the role of certificates and encryption.'
+            ]
+          },
+          {
+            level: 'Level 5 — APIs and Security Assessment',
+            items: [
+              'API security basics.',
+              'OWASP Top 10 fundamentals: become familiar with the major web application risk categories covered by this syllabus.',
+              'Vulnerability assessment: understand the purpose of identifying security weaknesses.',
+              'Basic security testing: understand introductory checks for application security.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can distinguish authentication and authorization.',
+              'I understand sessions, input validation and access control.',
+              'I can describe SQL Injection, XSS and CSRF at a basic level.',
+              'I understand password hashing and data encryption.',
+              'I know the purpose of HTTPS, API security and OWASP Top 10.',
+              'I understand vulnerability assessment and basic security testing.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-8',
+        badge: 'Subject 8',
+        title: '8. Emerging Technologies & Artificial Intelligence',
+        description: 'Build broad awareness of modern technologies first. Then study AI concepts and the responsible use of AI systems.',
+        groups: [
+          {
+            level: 'Level 1 — Technology Awareness',
+            items: [
+              'Cloud computing: understand computing services delivered over a network.',
+              'Chatbots: understand systems that interact with users through conversation.',
+              'Computer vision: understand AI systems that process visual information.',
+              'Speech recognition: understand systems that convert spoken language into machine-readable text or commands.',
+              'OCR (Optical Character Recognition): understand extraction of text from images or scanned documents.'
+            ]
+          },
+          {
+            level: 'Level 2 — AI and Machine Learning Foundations',
+            items: [
+              'Artificial Intelligence (AI): basic meaning and applications.',
+              'Machine Learning (ML): understand learning patterns from data.',
+              'Large Language Models (LLMs): understand their broad purpose and capabilities.',
+              'Generative AI fundamentals: understand systems that generate text, images or other content.'
+            ]
+          },
+          {
+            level: 'Level 3 — Using and Evaluating AI',
+            items: [
+              'Prompt basics: understand how instructions are given to generative AI systems.',
+              'AI bias: understand how biased data or design can affect outputs.',
+              'Hallucinations: understand that AI systems can produce plausible but incorrect information.'
+            ]
+          },
+          {
+            level: 'Level 4 — Responsible AI',
+            items: [
+              'Privacy: understand the importance of protecting personal and sensitive information.',
+              'Ethics: consider responsible development and use of AI.',
+              'Human oversight: understand why people should review and supervise important AI outputs and decisions.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can define AI, ML, LLMs and generative AI in simple terms.',
+              'I can explain cloud computing, chatbots, computer vision, speech recognition and OCR.',
+              'I understand basic prompting and common AI limitations.',
+              'I can explain AI bias, privacy, hallucinations, ethics and human oversight.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'subj-9',
+        badge: 'Subject 9 • Practice Track',
+        title: '9. Aptitude & Logical Reasoning',
+        description: 'Treat this as a regular practice track. Start with calculation foundations, then move to arithmetic applications, patterns and reasoning.',
+        groups: [
+          {
+            level: 'Level 1 — Numerical Foundations',
+            items: [
+              'Numerical ability: build calculation accuracy and confidence.',
+              'Percentage: understand percentage values and percentage-based changes.',
+              'Ratio and proportion: compare quantities and solve proportional relationships.',
+              'Average: calculate and interpret averages.'
+            ]
+          },
+          {
+            level: 'Level 2 — Arithmetic Applications',
+            items: [
+              'Profit and loss.',
+              'Time and work.',
+              'Time and distance.'
+            ]
+          },
+          {
+            level: 'Level 3 — Number and Logical Patterns',
+            items: [
+              'Number series.',
+              'Logical sequences.',
+              'Coding-decoding.'
+            ]
+          },
+          {
+            level: 'Level 4 — Analytical Reasoning',
+            items: [
+              'Blood relations.',
+              'Direction sense.',
+              'Analytical reasoning.'
+            ]
+          },
+          {
+            level: 'Level 5 — Data Interpretation',
+            items: [
+              'Basic data interpretation: read and interpret information presented in data form.'
+            ]
+          },
+          {
+            level: 'Readiness Check',
+            isReadiness: true,
+            items: [
+              'I can solve basic percentage, ratio and average questions.',
+              'I can solve introductory profit and loss questions.',
+              'I can solve basic time and work and time and distance questions.',
+              'I can identify number series and logical patterns.',
+              'I can solve basic coding-decoding, blood relation and direction questions.',
+              'I can interpret simple data.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'final-master',
+        badge: 'Exam Readiness',
+        title: 'Final Master Checklist',
+        description: 'Before the examination, review each subject and confirm that you can explain the core terms and attempt basic questions without help.',
+        isMaster: true,
+        groups: [
+          {
+            level: 'Subject-Wise Final Sign-Off',
+            isReadiness: true,
+            items: [
+              'Computer Fundamentals — concepts revised and practice completed',
+              'Programming Core Concepts — concepts revised and practice completed',
+              'Problem Solving Skills — concepts revised and practice completed',
+              'Database Management System (DBMS) — concepts revised and practice completed',
+              'Software Engineering — concepts revised and practice completed',
+              'Quality Assurance & Software Testing — concepts revised and practice completed',
+              'Application Security — concepts revised and practice completed',
+              'Emerging Technologies & Artificial Intelligence — concepts revised and practice completed',
+              'Aptitude & Logical Reasoning — concepts revised and practice completed'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // State Management
+    let checkedItems = {};
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let collapsedSections = {};
+
+    // Safely load from localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          checkedItems = JSON.parse(saved) || {};
+        }
+        const savedDate = localStorage.getItem(TARGET_DATE_KEY);
+        if (savedDate) {
+          document.getElementById('target-date').value = savedDate;
+        }
+      } catch (err) {
+        console.warn('Could not read from localStorage:', err);
+      }
+    }
+
+    // Save to localStorage
+    function saveState(showFeedback = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedItems));
+        const targetVal = document.getElementById('target-date').value;
+        if (targetVal) {
+          localStorage.setItem(TARGET_DATE_KEY, targetVal);
+        } else {
+          localStorage.removeItem(TARGET_DATE_KEY);
+        }
+        if (showFeedback) {
+          showToast('Progress Saved Locally!');
+        }
+      } catch (err) {
+        console.warn('Could not write to localStorage:', err);
+        if (showFeedback) {
+          showToast('Unable to access browser storage.');
+        }
+      }
+    }
+
+    // Show subtle toast banner
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // Generate deterministic ID for each checklist item
+    function getItemId(subjId, gIdx, iIdx) {
+      return `${subjId}__g${gIdx}__i${iIdx}`;
+    }
+
+    // Render Quick Navigation Links inside Study Guide
+    function renderQuickLinks() {
+      const container = document.getElementById('quick-nav-links');
+      container.innerHTML = ROADMAP_DATA.map(sec => `
+        <a href="#${sec.id}" class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/60 transition">
+          <span class="truncate font-medium">${sec.title}</span>
+          <span class="text-[11px] text-slate-400 ml-2">&rarr;</span>
+        </a>
+      `).join('');
+    }
+
+    // Build the Roadmap DOM
+    function renderRoadmap() {
+      const container = document.getElementById('roadmap-container');
+      const query = searchQuery.trim().toLowerCase();
+      let visibleSectionCount = 0;
+
+      container.innerHTML = '';
+
+      ROADMAP_DATA.forEach(section => {
+        // Compute section totals (unfiltered)
+        let secTotal = 0;
+        let secDone = 0;
+        section.groups.forEach((grp, gIdx) => {
+          grp.items.forEach((_, iIdx) => {
+            secTotal++;
+            if (checkedItems[getItemId(section.id, gIdx, iIdx)]) {
+              secDone++;
+            }
+          });
+        });
+
+        const secPercent = secTotal > 0 ? Math.round((secDone / secTotal) * 100) : 0;
+        const isSectionComplete = secTotal > 0 && secDone === secTotal;
+
+        // Filter items inside groups based on search & filter pill
+        const filteredGroups = section.groups.map((grp, gIdx) => {
+          const matchingItems = grp.items.map((text, iIdx) => {
+            const id = getItemId(section.id, gIdx, iIdx);
+            const isChecked = !!checkedItems[id];
+            return { text, id, isChecked };
+          }).filter(item => {
+            if (currentFilter === 'pending' && item.isChecked) return false;
+            if (currentFilter === 'completed' && !item.isChecked) return false;
+            if (query) {
+              const haystack = `${section.title} ${grp.level} ${item.text}`.toLowerCase();
+              if (!haystack.includes(query)) return false;
+            }
+            return true;
+          });
+
+          return { ...grp, matchingItems };
+        }).filter(grp => grp.matchingItems.length > 0);
+
+        if (filteredGroups.length === 0) {
+          return; // Skip rendering section if no items match active filter/search
+        }
+
+        visibleSectionCount++;
+        const isCollapsed = !!collapsedSections[section.id] && !query;
+
+        const sectionEl = document.createElement('section');
+        sectionEl.id = section.id;
+        sectionEl.className = `scroll-mt-44 bg-white rounded-2xl border transition-all duration-200 shadow-xs overflow-hidden ${
+          section.isMaster 
+            ? 'border-indigo-200 ring-1 ring-indigo-500/10' 
+            : isSectionComplete 
+              ? 'border-emerald-200/90' 
+              : 'border-slate-200/80'
+        }`;
+
+        sectionEl.innerHTML = `
+          <!-- Accordion Header -->
+          <div 
+            data-toggle-section="${section.id}"
+            class="p-5 sm:px-6 cursor-pointer select-none flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              section.isMaster 
+                ? 'bg-gradient-to-r from-indigo-50/90 via-white to-emerald-50/40' 
+                : isSectionComplete 
+                  ? 'bg-emerald-50/40' 
+                  : 'hover:bg-slate-50/70'
+            } transition"
+          >
+            <div class="space-y-1 pr-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${
+                  section.isMaster 
+                    ? 'bg-indigo-600 text-white' 
+                    : isSectionComplete 
+                      ? 'bg-emerald-100 text-emerald-700' 
+                      : 'bg-indigo-50 text-indigo-700'
+                }">
+                  ${section.badge}
+                </span>
+                ${isSectionComplete ? `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500 text-white">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    Completed
+                  </span>
+                ` : ''}
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">${section.title}</h2>
+              <p class="text-xs text-slate-500 leading-relaxed max-w-3xl">${section.description}</p>
+            </div>
+
+            <!-- Subject Progress Pill & Chevron -->
+            <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              <div class="w-32 sm:w-36">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-semibold ${isSectionComplete ? 'text-emerald-600' : 'text-slate-700'}">${secDone} / ${secTotal}</span>
+                  <span class="text-slate-400 font-medium">${secPercent}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div 
+                    class="h-full rounded-full transition-all duration-300 ${isSectionComplete ? 'bg-emerald-500' : 'bg-indigo-600'}" 
+                    style="width: ${secPercent}%"
+                  ></div>
+                </div>
+              </div>
+
+              <span class="w-8 h-8 rounded-xl bg-slate-100/80 text-slate-500 flex items-center justify-center">
+                <svg class="w-4 h-4 transition-transform duration-300 ${isCollapsed ? '-rotate-90' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Accordion Body -->
+          <div class="${isCollapsed ? 'hidden' : 'block'} border-t border-slate-100 p-5 sm:p-6 space-y-5">
+            ${filteredGroups.map(grp => `
+              <div class="${grp.isReadiness ? 'bg-emerald-50/50 border border-emerald-200/70 rounded-xl p-4' : ''}">
+                <div class="flex items-center gap-2 mb-2.5">
+                  ${grp.isReadiness ? `
+                    <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </span>
+                  ` : `
+                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                  `}
+                  <h3 class="text-xs sm:text-sm font-semibold ${grp.isReadiness ? 'text-emerald-900' : 'text-slate-800'}">
+                    ${grp.level}
+                  </h3>
+                </div>
+
+                <ul class="space-y-1.5">
+                  ${grp.matchingItems.map(item => `
+                    <li>
+                      <label 
+                        for="${item.id}"
+                        class="group flex items-start gap-3 p-2.5 rounded-xl cursor-pointer transition select-none ${
+                          item.isChecked 
+                            ? 'bg-slate-50/90 text-slate-400' 
+                            : grp.isReadiness 
+                              ? 'bg-white/80 hover:bg-white text-slate-700 shadow-2xs' 
+                              : 'hover:bg-slate-50 text-slate-700'
+                        }"
+                      >
+                        <div class="relative flex items-center justify-center mt-0.5 shrink-0">
+                          <input 
+                            type="checkbox" 
+                            id="${item.id}" 
+                            data-item-id="${item.id}"
+                            ${item.isChecked ? 'checked' : ''}
+                            class="peer sr-only"
+                          />
+                          <div class="w-5 h-5 rounded-md border-2 transition-all flex items-center justify-center ${
+                            item.isChecked 
+                              ? 'bg-emerald-500 border-emerald-500 text-white check-pop' 
+                              : 'border-slate-300 bg-white group-hover:border-indigo-400'
+                          }">
+                            <svg class="w-3.5 h-3.5 ${item.isChecked ? 'opacity-100' : 'opacity-0'} transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </div>
+                        </div>
+                        <span class="text-xs sm:text-sm leading-relaxed transition-all ${
+                          item.isChecked ? 'line-through decoration-slate-300 text-slate-400' : 'font-normal'
+                        }">
+                          ${item.text}
+                        </span>
+                      </label>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        container.appendChild(sectionEl);
+      });
+
+      // Toggle empty state visibility
+      const emptyState = document.getElementById('empty-state');
+      if (visibleSectionCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      updateDashboardStats();
+    }
+
+    // Update Sticky Dashboard Progress & Target Pacing
+    function updateDashboardStats() {
+      let total = 0;
+      let completed = 0;
+
+      ROADMAP_DATA.forEach(sec => {
+        sec.groups.forEach((grp, gIdx) => {
+          grp.items.forEach((_, iIdx) => {
+            total++;
+            if (checkedItems[getItemId(sec.id, gIdx, iIdx)]) {
+              completed++;
+            }
+          });
+        });
+      });
+
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('overall-percent').textContent = `${pct}%`;
+      document.getElementById('overall-count').textContent = `${completed} / ${total} Completed`;
+      document.getElementById('overall-bar').style.width = `${pct}%`;
+
+      updateTargetPace(total - completed);
+    }
+
+    // Calculate Remaining Days & Daily Pace
+    function updateTargetPace(remainingTopics) {
+      const targetInput = document.getElementById('target-date').value;
+      const statusEl = document.getElementById('target-status');
+
+      if (!targetInput) {
+        statusEl.innerHTML = `<span>Set a target exam date to calculate daily pace</span>`;
+        return;
+      }
+
+      if (remainingTopics === 0) {
+        statusEl.innerHTML = `<span class="text-emerald-600 font-semibold">🎉 All ${Object.keys(checkedItems).length} items completed! You're exam-ready!</span>`;
+        return;
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(targetInput + 'T00:00:00');
+      const diffTime = target - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) {
+        statusEl.innerHTML = `<span class="text-rose-600 font-semibold">Target date passed &bull; ${remainingTopics} items left</span>`;
+      } else if (diffDays === 0) {
+        statusEl.innerHTML = `<span class="text-amber-600 font-semibold">Exam is today! &bull; ${remainingTopics} items remaining</span>`;
+      } else {
+        const perDay = (remainingTopics / diffDays).toFixed(1);
+        statusEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full font-semibold">
+            ${diffDays} day${diffDays === 1 ? '' : 's'} left &bull; ~${perDay} topics/day
+          </span>
+        `;
+      }
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderQuickLinks();
+      renderRoadmap();
+
+      // Checkbox delegation
+      document.getElementById('roadmap-container').addEventListener('change', (e) => {
+        if (e.target.matches('input[type="checkbox"][data-item-id]')) {
+          const id = e.target.getAttribute('data-item-id');
+          if (e.target.checked) {
+            checkedItems[id] = true;
+          } else {
+            delete checkedItems[id];
+          }
+          saveState(false);
+          renderRoadmap();
+        }
+      });
+
+      // Accordion Header Click Delegation
+      document.getElementById('roadmap-container').addEventListener('click', (e) => {
+        const header = e.target.closest('[data-toggle-section]');
+        if (header) {
+          const secId = header.getAttribute('data-toggle-section');
+          collapsedSections[secId] = !collapsedSections[secId];
+          renderRoadmap();
+        }
+      });
+
+      // Study Guide Toggle
+      const guideToggle = document.getElementById('guide-toggle');
+      const guideBody = document.getElementById('guide-body');
+      const guideChevron = document.getElementById('guide-chevron');
+      guideToggle.addEventListener('click', () => {
+        guideBody.classList.toggle('hidden');
+        guideChevron.classList.toggle('rotate-180');
+      });
+
+      // Expand / Collapse All Subjects
+      document.getElementById('expand-all-btn').addEventListener('click', () => {
+        collapsedSections = {};
+        renderRoadmap();
+      });
+
+      document.getElementById('collapse-all-btn').addEventListener('click', () => {
+        ROADMAP_DATA.forEach(sec => {
+          collapsedSections[sec.id] = true;
+        });
+        renderRoadmap();
+      });
+
+      // Search Input & Clear
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        renderRoadmap();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderRoadmap();
+      });
+
+      // Filter Pills
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+          btn.classList.remove('text-slate-600');
+          renderRoadmap();
+        });
+      });
+
+      // Target Date Change
+      document.getElementById('target-date').addEventListener('change', () => {
+        saveState(false);
+        updateDashboardStats();
+      });
+
+      // Manual Save Button
+      document.getElementById('save-btn').addEventListener('click', () => {
+        saveState(true);
+      });
+
+      // Reset Modal Controls
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        checkedItems = {};
+        document.getElementById('target-date').value = '';
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(TARGET_DATE_KEY);
+        } catch (err) {
+          console.warn(err);
+        }
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        renderRoadmap();
+        showToast('All study progress has been reset.');
+      });
+    });
+  </script>
+</body>
+</html>
