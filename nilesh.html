@@ -227,7 +227,7 @@
           </div>
           <div class="stat-item">
             <span class="stat-label">Overdue Penalty</span>
-            <span id="penaltyRateDisplay" class="stat-value">₹7 / day</span>
+            <span id="penaltyRateDisplay" class="stat-value">₹1 / day</span>
           </div>
         </div>
 
@@ -249,7 +249,7 @@
             id="penaltyBreakdownRow"
             style="display: none"
           >
-            <span id="penaltyLabel">Overdue Penalty (₹7/day):</span>
+            <span id="penaltyLabel">Overdue Penalty (₹1/day):</span>
             <span id="penaltyDisplay">₹0.00</span>
           </div>
 
@@ -270,7 +270,7 @@
         const remainingPrincipal = 20000;
         const priorInterest = 558; // 31 days (15 Oct - 15 Nov) @ ₹18/day
         const newDailyInterestRate = 16; // Revised rate from 15 Nov 2026 onwards
-        const dailyPenaltyRate = 7;
+        const dailyPenaltyRate = 1;
 
         // Dates setup with IST offset (+05:30)
         const startDate = new Date("2026-10-15T00:00:00+05:30");
@@ -345,11 +345,11 @@
 
           penaltyRow.style.display = "flex";
           document.getElementById("penaltyLabel").innerText =
-            `Overdue Penalty (${overdueDays}d × ₹7):`;
+            `Overdue Penalty (${overdueDays}d × ₹1):`;
           document.getElementById("penaltyDisplay").innerText =
             `₹${currencyFormatter.format(totalPenalty)}`;
 
-          dailyRateTag.innerText = `Daily Accumulation: +₹${newDailyInterestRate + dailyPenaltyRate}.00 / day (₹16 + ₹7 penalty)`;
+          dailyRateTag.innerText = `Daily Accumulation: +₹${newDailyInterestRate + dailyPenaltyRate}.00 / day (₹16 + ₹1 penalty)`;
         } else {
           statusBadge.className = "status-badge active";
           statusBadge.innerText = "Status: Within Deadline";
