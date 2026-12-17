@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mock Python</title>
+<title>Internship 3.0 Practice Mock</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
 <style>
 :root{--bg:#f9f9f9;--card:#fff;--ink:#333;--blue:#1f4b7f;--line:#e2e4e8;color-scheme:light}
 body{margin:0;background:var(--card);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
@@ -37,66 +38,63 @@ footer .main:disabled{color:#aaa}
 footer .end{background:#d63300;border-color:#d63300}
 #lock{position:fixed;inset:0;z-index:10;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 </style></head><body>
-<header><b>Mock Python</b><div id="nums"></div><span>Time left: <span id="time">60:00</span></span></header>
+<header><b>Internship 3.0 Mock</b><div id="nums"></div><span>Time left: <span id="time">60:00</span></span></header>
 <main id="app"></main>
 <div id="lock"><h2>You left full screen</h2><p>The timer is still running.</p><button class="main" onclick="goFull()">Return to full screen</button></div>
 <video id="cam" autoplay muted playsinline></video>
 <script>
-// Format: [question, correct, wrong1, wrong2, wrong3]
+// Format: [question, correct, wrong, wrong, wrong]
 const RAW=[
-// Basic
-["Which keyword defines a function?","def","func","function","define"],
-["type(10)?","int","float","str","number"],
-["2 ** 3 = ?","8","6","9","5"],
-["7 // 2 = ?","3","3.5","4","1"],
-["7 % 3 = ?","1","2","0","3"],
-["Which starts a comment?","#","//","/*","--"],
-["type(5 / 1)?","float","int","str","complex"],
-["len('Python')?","6","5","7","Error"],
-["Which is immutable?","tuple","list","dict","set"],
-["'ab' * 3 ?","'ababab'","'ab3'","Error","'aaabbb'"],
-["input() returns which type?","str","int","float","bool"],
-["list(range(3))?","[0, 1, 2]","[1, 2, 3]","[0, 1, 2, 3]","[1, 2]"],
-["Which is a valid variable name?","my_var","2var","my-var","class"],
-["bool('False')?","True","False","None","Error"],
-["'hello'[-1]?","'o'","'h'","'l'","Error"],
-["Which adds an item to the end of a list?","append()","add()","push()","insert_end()"],
-["'Python'[1:4]?","'yth'","'Pyt'","'ytho'","'tho'"],
-// Intermediate
-["a=[1,2]; b=a; b.append(3); print(a)","[1, 2, 3]","[1, 2]","[3]","Error"],
-["[x*x for x in range(4) if x%2]","[1, 9]","[0, 4]","[1, 4, 9]","[0, 1, 4, 9]"],
-["d={'a':1}; d.get('b',0)","0","None","KeyError","1"],
-["len({1,2,2,3,3})?","3","5","2","Error"],
-["What does *args collect into?","tuple","list","dict","set"],
-["What does **kwargs collect into?","dict","tuple","list","set"],
-["(lambda x,y=2: x*y)(4)","8","6","4","Error"],
-["list(zip([1,2],[3,4,5]))","[(1, 3), (2, 4)]","[(1, 3), (2, 4), (None, 5)]","[1,2,3,4,5]","Error"],
-["Which block always runs in try?","finally","else","except","catch"],
-["'-'.join(['a','b'])","'a-b'","'-ab'","'ab-'","['a-b']"],
-["x=10\ndef f(): x=5\nf(); print(x)","10","5","None","Error"],
-["sorted([3,1,2], reverse=True)","[3, 2, 1]","[1, 2, 3]","[2, 1, 3]","None"],
-["print([3,1,2].sort())","None","[1, 2, 3]","[3, 2, 1]","Error"],
-["Which method is the constructor initializer?","__init__","__start__","__self__","__main__"],
-["list(map(str,[1,2]))","['1', '2']","[1, 2]","'12'","Error"],
-["list(enumerate('ab'))","[(0, 'a'), (1, 'b')]","[('a', 0), ('b', 1)]","['a', 'b']","[(1, 'a'), (2, 'b')]"],
-// Advanced
-["def f(a=[]): a.append(1); return a\nf(); print(f())","[1, 1]","[1]","[]","Error"],
-["Which keyword makes a function a generator?","yield","return","gen","await"],
-["g=(i for i in range(3)); sum(g); sum(g) gives","0","3","Error","None"],
-["What is a decorator?","A callable that wraps another callable","A type of comment","A loop construct","A class attribute"],
-["a=256; b=256; a is b (CPython)","True","False","Error","None"],
-["What does the GIL limit in standard CPython?","Parallel bytecode execution by threads","Number of processes","Memory size","Recursion depth"],
-["[f() for f in [lambda: i for i in range(3)]]","[2, 2, 2]","[0, 1, 2]","[0, 0, 0]","Error"],
-["Methods needed for a context manager?","__enter__ and __exit__","__open__ and __close__","__init__ and __del__","__with__ and __end__"],
-["Average lookup time in a dict?","O(1)","O(n)","O(log n)","O(n log n)"],
-["What does @staticmethod receive automatically?","Nothing","self","cls","The module"],
-["class A: x=[]\na=A(); b=A(); a.x.append(1); print(b.x)","[1]","[]","Error","None"],
-["Which gives a fully independent nested copy?","copy.deepcopy(x)","x.copy()","x[:]","list(x)"],
-["MRO of class D(B, C), where B and C extend A?","D, B, C, A, object","D, B, A, C, object","D, C, B, A, object","D, A, B, C, object"],
-["0.1 + 0.2 == 0.3","False","True","Error","None"],
-["def f():\n try: return 1\n finally: return 2\nf() returns","2","1","(1, 2)","None"],
-["What does __slots__ mainly do?","Restricts attributes and saves memory","Makes a class thread-safe","Makes methods faster to import","Creates private methods"],
-["Which module supports async / await event loops?","asyncio","threading","multiprocessing","sched"]
+["15% of 240 is?","36","24","30","48"],
+["Two numbers are in ratio 3:5 and add to 64. The larger is?","40","24","35","45"],
+["Average of 12, 18, 20, 25 and 25?","20","18","22","25"],
+["Cost price ₹500, selling price ₹600. Profit percent?","20%","10%","16.67%","25%"],
+["A does a job in 10 days, B in 15 days. Together?","6 days","5 days","12.5 days","8 days"],
+["A car covers 150 km in 2.5 hours. Speed?","60 km/h","50 km/h","65 km/h","75 km/h"],
+["A price rises 20%, then falls 20%. Net change?","4% decrease","No change","4% increase","2% decrease"],
+["Next: 2, 6, 12, 20, 30, ?","42","36","40","44"],
+["Next: 3, 9, 27, 81, ?","243","162","108","324"],
+["If CAT is coded DBU, DOG is coded?","EPH","CNF","EPF","FQI"],
+["Walk 3 km north, then 4 km east. Distance from start?","5 km","7 km","1 km","6 km"],
+["You face east and turn right twice. You now face?","West","North","South","East"],
+["A is B's father. B is C's sister. A is C's?","Father","Uncle","Brother","Grandfather"],
+["Odd one out: 8, 27, 64, 100","100","8","27","64"],
+["Next: AZ, BY, CX, ?","DW","DV","EW","DX"],
+["All roses are flowers. All flowers are plants. So:","All roses are plants","All plants are roses","All flowers are roses","No rose is a plant"],
+["If today is Monday, what day is it after 100 days?","Wednesday","Tuesday","Thursday","Monday"],
+["Synonym of 'rapid'","Swift","Slow","Rigid","Calm"],
+["Antonym of 'expand'","Contract","Extend","Enlarge","Explain"],
+["She ___ to the office every day.","goes","go","going","gone"],
+["I have lived here ___ 2020.","since","for","from","by"],
+["He is good ___ mathematics.","at","in","on","for"],
+["Choose the correct spelling","Accommodate","Acommodate","Accomodate","Acomodate"],
+["Passive of 'The team fixed the bug.'","The bug was fixed by the team.","The bug is fixed by the team.","The team was fixed by the bug.","The bug has fixing by the team."],
+["Which is the most professional email request?","Could you please share the report?","Send report now.","I want report.","Report? Send."],
+["Which loop checks its condition before each pass?","while","do-while","Both never check","goto"],
+["Factorial f(n)=n*f(n-1) needs what to stop?","A base case","A global variable","A for loop","A constructor"],
+["Same method name behaving differently in different classes is?","Polymorphism","Encapsulation","Compilation","Iteration"],
+["Index of the first element of an array in C or Java?","0","1","-1","2"],
+["x = 5\nx += 3\nprint(x * 2)","16","13","10","8"],
+["An LLM stating false information confidently is called?","Hallucination","Overclocking","Tokenization","Encryption"],
+["Extracting text from a scanned image uses?","OCR","DNS","SQL","FTP"],
+["Unfair model results caused by skewed training data are?","AI bias","Latency","Caching","Recursion"],
+["Which improves an LLM answer most?","A clear prompt with context","A shorter vague prompt","All capital letters","Repeating one word"],
+["Which key uniquely identifies a row and cannot be NULL?","Primary key","Foreign key","Candidate column","Index"],
+["Which is a DDL command?","CREATE","SELECT","UPDATE","INSERT"],
+["Which clause filters grouped results?","HAVING","WHERE","ORDER BY","DISTINCT"],
+["Which join returns all left table rows?","LEFT JOIN","INNER JOIN","RIGHT JOIN","CROSS JOIN"],
+["Which SDLC model is strictly sequential?","Waterfall","Agile","Spiral","Scrum"],
+["Which Git command records staged changes?","git commit","git add","git clone","git pull"],
+["Retesting after a change to check nothing else broke is?","Regression testing","Smoke testing","Unit testing","Load testing"],
+["Testing individual functions in isolation is?","Unit testing","System testing","Acceptance testing","Integration testing"],
+["'Severity' of a bug describes?","Its impact on the system","The order to fix it","Who reported it","When it was found"],
+["Binary of decimal 10?","1010","1001","1100","0110"],
+["Which memory is volatile?","RAM","ROM","SSD","Hard disk"],
+["Default port of HTTPS?","443","80","21","25"],
+["Best defence against SQL injection?","Parameterized queries","Longer table names","Hiding the URL","More indexes"],
+["How should passwords be stored?","Salted and hashed","Plain text","Base64 encoded","In a cookie"],
+["Authorization decides?","What a user may access","Who the user is","Password length","Network speed"],
+["Attack that injects scripts into pages others view?","XSS","CSRF","DDoS","Phishing"]
 ];
 const app=document.getElementById('app'),cam=document.getElementById('cam'),timeEl=document.getElementById('time');
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -104,7 +102,7 @@ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let Q,ans,cur,end,timer,stream,switches=0,running=false;
 
 function home(){app.innerHTML=`<div class="card"><h2>Ready?</h2>
-<p>${RAW.length} questions, basic to advanced. 60 minutes. 1 mark each, no negative marking.</p>
+<p>${RAW.length} questions: 25 aptitude, English and reasoning, plus 25 domain knowledge. 60 minutes. 1 mark each, no negative marking.</p>
 <p>Allow camera access when asked. Video stays on your device and is not recorded.</p>
 <button class="main" onclick="start()">Start test</button><p id="err"></p></div>`}
 
@@ -128,7 +126,7 @@ function tick(){const s=Math.max(0,Math.round((end-Date.now())/1000));
 
 function show(){const q=Q[cur],from=Math.min(Math.max(0,cur-2),Q.length-5);
 document.getElementById('nums').innerHTML=`<button onclick="go(-1)">‹</button>`+[0,1,2,3,4].map(k=>{const i=from+k;return `<button class="${i===cur?'main':''}" onclick="cur=${i};show()">${i+1}${ans[i]!==null?' ✓':''}</button>`}).join('')+`<button onclick="go(1)">›</button>`;
-app.innerHTML=`<div class="split"><section class="left"><div class="row"><b>Question ${cur+1} of ${Q.length}</b><b>Marks: 1</b></div><pre>${esc(q.q)}</pre></section>
+app.innerHTML=`<div class="split"><section class="left"><div class="row"><b>Question ${cur+1} of ${Q.length}<br><small>${cur<25?'Aptitude, English and Reasoning':'Domain Knowledge'}</small></b><b>Marks: 1</b></div><pre>${esc(q.q)}</pre></section>
 <section class="right"><b>Answer</b>${q.o.map((o,i)=>`<button class="opt ${ans[cur]===o?'sel':''}" onclick="pick(${i})"><i></i>${esc(o)}</button>`).join('')}</section></div>
 <footer><button class="end" id="sub" onclick="ask()">Finish</button><div><button onclick="go(-1)" ${cur?'':'disabled'}>← Previous</button> <button onclick="go(1)">Skip</button> <button class="main" onclick="go(1)" ${ans[cur]===null?'disabled':''}>Submit →</button></div></footer>`}
 
