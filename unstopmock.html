@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Python Mock Test</title>
+<title>Mock Python</title>
 <style>
 :root{--bg:#f9f9f9;--card:#fff;--ink:#333;--blue:#1f4b7f;--line:#e2e4e8;color-scheme:light}
 body{margin:0;background:var(--card);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
@@ -35,9 +35,11 @@ footer button{border-color:transparent}
 footer .main,footer .main:disabled{background:#ececec;color:#333;opacity:1}
 footer .main:disabled{color:#aaa}
 footer .end{background:#d63300;border-color:#d63300}
+#lock{position:fixed;inset:0;z-index:10;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 </style></head><body>
-<header><b>PyMock</b><div id="nums"></div><span>Time left: <span id="time">60:00</span></span></header>
+<header><b>Mock Python</b><div id="nums"></div><span>Time left: <span id="time">60:00</span></span></header>
 <main id="app"></main>
+<div id="lock"><h2>You left full screen</h2><p>The timer is still running.</p><button class="main" onclick="goFull()">Return to full screen</button></div>
 <video id="cam" autoplay muted playsinline></video>
 <script>
 // Format: [question, correct, wrong1, wrong2, wrong3]
@@ -106,12 +108,19 @@ function home(){app.innerHTML=`<div class="card"><h2>Ready?</h2>
 <p>Allow camera access when asked. Video stays on your device and is not recorded.</p>
 <button class="main" onclick="start()">Start test</button><p id="err"></p></div>`}
 
+let exits=0;
+const fsOK=!!document.documentElement.requestFullscreen;
+function goFull(){if(fsOK&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})}
+function lock(){document.getElementById('lock').style.display=running&&fsOK&&!document.fullscreenElement?'flex':'none'}
+document.addEventListener('fullscreenchange',()=>{if(running&&!document.fullscreenElement)exits++;lock()});
+
 async function start(){
+ goFull();
  try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},resizeMode:'none'}});cam.srcObject=stream;cam.style.display='block'}
  catch(e){document.getElementById('err').textContent='Camera could not start. Allow camera permission, open this file in Chrome or Edge, then try again.';return}
  Q=RAW.map(r=>({q:r[0],c:r[1],o:shuffle(r.slice(1))}));
- ans=Array(Q.length).fill(null);cur=0;switches=0;running=true;
- end=Date.now()+3600000;timer=setInterval(tick,500);tick();show()}
+ ans=Array(Q.length).fill(null);cur=0;switches=0;exits=0;running=true;
+ end=Date.now()+3600000;timer=setInterval(tick,500);tick();show();lock()}
 
 function tick(){const s=Math.max(0,Math.round((end-Date.now())/1000));
  timeEl.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -129,9 +138,9 @@ function ask(){const b=document.getElementById('sub');
  if(b.dataset.ok)return finish();
  b.dataset.ok=1;b.textContent=`${ans.filter(a=>a===null).length} unanswered. Confirm`}
 
-function finish(){running=false;clearInterval(timer);stream.getTracks().forEach(t=>t.stop());cam.style.display='none';document.getElementById('nums').innerHTML='';
+function finish(){running=false;clearInterval(timer);lock();if(document.fullscreenElement)document.exitFullscreen();stream.getTracks().forEach(t=>t.stop());cam.style.display='none';document.getElementById('nums').innerHTML='';
  const score=Q.filter((q,i)=>ans[i]===q.c).length;
- app.innerHTML=`<div class="card"><h2>Score: ${score} / ${Q.length} (${Math.round(score/Q.length*100)}%)</h2><p>Tab switches: ${switches}</p>
+ app.innerHTML=`<div class="card"><h2>Score: ${score} / ${Q.length} (${Math.round(score/Q.length*100)}%)</h2><p>Tab switches: ${switches}. Full screen exits: ${exits}</p>
 <button class="main" onclick="timeEl.textContent='60:00';home()">Retake test</button></div>`+
  Q.map((q,i)=>`<div class="card" style="margin-top:12px"><p>${i+1}. ${ans[i]===q.c?'✅ Correct':'❌ '+(ans[i]===null?'Skipped':'Wrong')}</p><pre>${esc(q.q)}</pre>Your answer: ${ans[i]===null?'none':esc(ans[i])}<br>Right answer: <b>${esc(q.c)}</b></div>`).join('');
  scrollTo(0,0)}
